@@ -8,7 +8,7 @@ function createPrismaClient() {
     arrayMode: false,
     fullResults: false,
   });
-  return new PrismaClient({ adapter } as never);
+  return new PrismaClient({ adapter });
 }
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();

@@ -20,7 +20,7 @@ const globalForTx = globalThis as unknown as { prismaTx?: PrismaClient };
 
 function createTxClient() {
   const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL! });
-  return new PrismaClient({ adapter } as never);
+  return new PrismaClient({ adapter });
 }
 
 export const prismaTx = globalForTx.prismaTx ?? createTxClient();
