@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { formatDayNum } from "@/lib/dates";
+import { APP_TZ, formatDayNum, todayInput } from "@/lib/dates";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse("﻿" + csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="collezione-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="collezione-${todayInput(APP_TZ)}.csv"`,
     },
   });
 }

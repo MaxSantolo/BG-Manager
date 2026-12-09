@@ -3,13 +3,14 @@
 import { useState, useTransition, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { Search, ChevronLeft, ChevronRight, ExternalLink, Download, List, LayoutGrid } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, ExternalLink, Download, List, LayoutGrid, Loader2, X, AlertCircle } from "lucide-react";
 import { GAME_TYPES } from "@/lib/types";
 import { useStatuses } from "@/components/StatusProvider";
 import { OUT_OF_COLLECTION } from "@/lib/status";
 import StatusBadge from "@/components/StatusBadge";
 import GameCard from "./GameCard";
 import { eur, dec } from "@/lib/format";
+import { useDownload } from "@/lib/useDownload";
 import RemoteImage from "@/components/RemoteImage";
 
 interface GameSleeve {
@@ -78,6 +79,7 @@ export default function CollectionTable({
   const pathname = usePathname();
   const statuses = useStatuses();
   const [isPending, startTransition] = useTransition();
+  const csv = useDownload();
   const searchDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [search, setSearch] = useState(initialSearch);
@@ -199,9 +201,21 @@ export default function CollectionTable({
             </button>
           ))}
         </div>
-        <a href={exportUrl()} download className="btn-ghost p-2" title="Esporta CSV">
-          <Download size={14} style={{ color: "var(--text-muted)" }} />
-        </a>
+        {csv.state === "busy" ? (
+          <button type="button" onClick={csv.cancel} title="Annulla l'esportazione"
+            className="btn-ghost px-2 py-1.5 text-xs inline-flex items-center gap-1.5" style={{ color: "var(--text-secondary)" }}>
+            <Loader2 size={13} className="animate-spin" /> Esporto… <X size={13} /> Annulla
+          </button>
+        ) : (
+          <button type="button" onClick={() => csv.start(exportUrl())} className="btn-ghost p-2" title="Esporta CSV">
+            <Download size={14} style={{ color: "var(--text-muted)" }} />
+          </button>
+        )}
+        {csv.state === "error" && (
+          <span className="text-xs inline-flex items-center gap-1" style={{ color: "var(--accent-red-light)" }}>
+            <AlertCircle size={13} /> Esportazione non riuscita
+          </span>
+        )}
         {isPending && (
           <span className="text-xs" style={{ color: "var(--text-muted)" }}>Caricamento…</span>
         )}

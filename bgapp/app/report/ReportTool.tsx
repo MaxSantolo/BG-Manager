@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Loader2, Image as ImageIcon, Calendar, Dices, Clock, Sparkles, AlertCircle } from "lucide-react";
+import { Download, Loader2, Image as ImageIcon, Calendar, Dices, Clock, Sparkles, AlertCircle, X } from "lucide-react";
 import DateInput from "@/components/DateInput";
 import RemoteImage from "@/components/RemoteImage";
 import { useKeyedState } from "@/lib/useKeyedState";
+import { useDownload } from "@/lib/useDownload";
 import {
   DEFAULT_TITLE, LIMITS, reportQuery,
   type ReportFormat, type ReportLayout, type ReportOptions,
@@ -74,7 +75,7 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
   const [badges, setBadges] = useState(true);
   const [hours, setHours]   = useState(true);
   const [news, setNews]     = useState(true);
-  const [generating, setGenerating] = useState(false);
+  const { state: download, start: startDownload, cancel: cancelDownload } = useDownload();
 
   // The numbers above the preview: the answer belongs to its range (lib/useKeyedState).
   const rangeKey = `${from}|${to}`;
@@ -104,24 +105,8 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
   // The preview IS the image: one renderer for screen and download.
   const [preview, setPreview] = useKeyedState<string, "loading" | "ready" | "error">(previewUrl, () => "loading");
 
-  /** Fetch as a blob so the file downloads with a sensible name (the preview's cache makes it instant). */
-  async function downloadImage() {
-    setGenerating(true);
-    try {
-      const res = await fetch(imageUrl);
-      if (!res.ok) return;
-      const blob = await res.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `partite-${from}_${to}-${layout}-${format}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(a.href);
-    } finally {
-      setGenerating(false);
-    }
-  }
+  // The preview's cache usually makes the download instant; it can be cancelled when it isn't.
+  const downloadImage = () => startDownload(imageUrl, `partite-${from}_${to}-${layout}-${format}.png`);
 
   const totalHours = summary ? Math.round(summary.totalMinutes / 60) : 0;
   const activePreset = presets.find(p => p.from === from && p.to === to)?.label;
@@ -211,13 +196,26 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
           ) : null}
         </div>
 
-        <button type="button" onClick={downloadImage}
-          disabled={generating || loading || !hasGames}
-          className="btn-primary text-sm flex items-center gap-2">
-          {generating
-            ? <><Loader2 size={14} className="animate-spin" /> Genero l&apos;immagine…</>
-            : <><Download size={14} /> Scarica immagine</>}
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          {download === "error" && (
+            <span className="flex items-center gap-1.5 text-sm" style={{ color: "var(--accent-red-light)" }}>
+              <AlertCircle size={14} /> Scaricamento non riuscito
+            </span>
+          )}
+          {download === "busy" && (
+            <button type="button" onClick={cancelDownload}
+              className="btn-secondary text-sm flex items-center gap-2">
+              <X size={14} /> Annulla
+            </button>
+          )}
+          <button type="button" onClick={downloadImage}
+            disabled={download === "busy" || loading || !hasGames}
+            className="btn-primary text-sm flex items-center gap-2">
+            {download === "busy"
+              ? <><Loader2 size={14} className="animate-spin" /> Genero l&apos;immagine…</>
+              : <><Download size={14} /> Scarica immagine</>}
+          </button>
+        </div>
       </div>
 
       {/* preview: the real image */}
