@@ -4,9 +4,9 @@ import { dayInput } from "@/lib/dates";
 import { useState } from "react";
 import { Pencil, Trash2, X, Save, Loader2, AlertCircle } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
-import { asWinMode, WIN_MODES, type WinMode } from "@/lib/winner";
-import PlayerPicker, { IncompleteToggle, type PlayPlayer } from "./PlayerPicker";
-import PlacePicker from "./PlacePicker";
+import { asWinMode, type WinMode } from "@/lib/winner";
+import { type PlayPlayer } from "./PlayerPicker";
+import PlayFields from "./PlayFields";
 import { parsePlayers } from "@/lib/playPlayers";
 
 
@@ -28,11 +28,6 @@ interface Props {
   /** The game's winner rule; unknown games fall back to "highest wins". */
   winMode?: string | null;
 }
-
-const Label = ({ children }: { children: React.ReactNode }) => (
-  <label className="field-label"
-    style={{ color: "var(--text-secondary)" }}>{children}</label>
-);
 
 export default function EditPlayModal({ play, winMode }: Props) {
   const [open, setOpen]           = useState(false);
@@ -139,46 +134,11 @@ export default function EditPlayModal({ play, winMode }: Props) {
 
             <form onSubmit={handleSave}>
               <div className="p-4 space-y-4">
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2">
-                    <Label>Data</Label>
-                    <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full" required />
-                  </div>
-                  <div>
-                    <Label>Quantità</Label>
-                    <input type="number" min="1" max="99" value={quantity}
-                      onChange={e => setQuantity(e.target.value)} className="w-full" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Durata (min)</Label>
-                    <input type="number" min="0" value={duration}
-                      onChange={e => setDuration(e.target.value)} className="w-full" placeholder="—" />
-                  </div>
-                  <div>
-                    <Label>Luogo</Label>
-                    <PlacePicker value={location} onChange={setLocation} />
-                  </div>
-                </div>
-
-                <div>
-                  <Label>Modalità vittoria</Label>
-                  <select value={mode} onChange={e => setMode(asWinMode(e.target.value))} className="w-full text-sm">
-                    {WIN_MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
-                </div>
-
-                <IncompleteToggle checked={incomplete} onChange={setIncomplete} />
-
-                <PlayerPicker players={players} onChange={setPlayers} winMode={mode} noWinners={incomplete} />
-
-                <div>
-                  <Label>Note</Label>
-                  <textarea value={notes} onChange={e => setNotes(e.target.value)}
-                    rows={2} className="w-full resize-none text-sm" placeholder="Note…" />
-                </div>
+                <PlayFields
+                  date={date} setDate={setDate} quantity={quantity} setQuantity={setQuantity}
+                  duration={duration} setDuration={setDuration} location={location} setLocation={setLocation}
+                  winMode={mode} setWinMode={setMode} incomplete={incomplete} setIncomplete={setIncomplete}
+                  players={players} setPlayers={setPlayers} notes={notes} setNotes={setNotes} />
 
                 {error && (
                   <div className="flex items-start gap-2 text-sm p-3 rounded-lg"

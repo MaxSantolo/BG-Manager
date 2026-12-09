@@ -5,9 +5,9 @@ import { useState, useEffect } from "react";
 import { Plus, X, Loader2, CheckCircle, AlertCircle, Trophy, Search } from "lucide-react";
 import type { BggGameDetail } from "@/lib/bgg";
 import { apiFetch } from "@/lib/fetchClient";
-import { asWinMode, WIN_MODES, type WinMode } from "@/lib/winner";
-import PlayerPicker, { IncompleteToggle, type PlayPlayer } from "./PlayerPicker";
-import PlacePicker from "./PlacePicker";
+import { asWinMode, type WinMode } from "@/lib/winner";
+import { type PlayPlayer } from "./PlayerPicker";
+import PlayFields from "./PlayFields";
 
 interface Game {
   id: number;
@@ -380,46 +380,11 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2">
-                    <Label>Data *</Label>
-                    <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full" required />
-                  </div>
-                  <div>
-                    <Label>Quantità</Label>
-                    <input type="number" min="1" max="99" value={quantity}
-                      onChange={e => setQuantity(e.target.value)} className="w-full" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Durata (min)</Label>
-                    <input type="number" min="0" value={duration}
-                      onChange={e => setDuration(e.target.value)} className="w-full" placeholder="—" />
-                  </div>
-                  <div>
-                    <Label>Luogo</Label>
-                    <PlacePicker value={location} onChange={setLocation} />
-                  </div>
-                </div>
-
-                <div>
-                  <Label>Modalità vittoria</Label>
-                  <select value={winMode} onChange={e => setWinMode(asWinMode(e.target.value))} className="w-full text-sm">
-                    {WIN_MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                  </select>
-                </div>
-
-                <IncompleteToggle checked={incomplete} onChange={setIncomplete} />
-
-                <PlayerPicker players={players} onChange={setPlayers} winMode={winMode} noWinners={incomplete} />
-
-                <div>
-                  <Label>Note</Label>
-                  <textarea value={notes} onChange={e => setNotes(e.target.value)}
-                    rows={2} className="w-full resize-none text-sm" placeholder="Note…" />
-                </div>
+                <PlayFields
+                  date={date} setDate={setDate} quantity={quantity} setQuantity={setQuantity}
+                  duration={duration} setDuration={setDuration} location={location} setLocation={setLocation}
+                  winMode={winMode} setWinMode={setWinMode} incomplete={incomplete} setIncomplete={setIncomplete}
+                  players={players} setPlayers={setPlayers} notes={notes} setNotes={setNotes} />
 
                 {result && (
                   <div className="flex items-start gap-2 text-sm p-3 rounded-lg"
