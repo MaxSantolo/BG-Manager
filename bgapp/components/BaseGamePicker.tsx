@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Search, X, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
+import { useKeyedState } from "@/lib/useKeyedState";
 
 export interface BaseGame { id: number; name: string }
 
@@ -16,24 +17,24 @@ export default function BaseGamePicker({
   value, onChange, excludeId,
 }: { value: BaseGame | null; onChange: (g: BaseGame | null) => void; excludeId?: number }) {
   const [q, setQ] = useState("");
-  const [hits, setHits] = useState<Hit[]>([]);
-  const [busy, setBusy] = useState(false);
+  const term = q.trim();
+  const searching = !value && term.length >= 2;
+  // The answer for this term (null = not arrived yet): a new term starts empty
+  // in render, with no effect clearing it (lib/useKeyedState).
+  const [found, setFound] = useKeyedState<string, Hit[] | null>(term, () => null);
+  const hits = searching ? (found ?? []).filter(g => g.id !== excludeId) : [];
+  const busy = searching && found === null;
 
   useEffect(() => {
-    const term = q.trim();
-    if (value || term.length < 2) { setHits([]); return; }
+    if (!searching) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
-      setBusy(true);
       const res = await apiFetch<{ games: Hit[] }>(
         `/api/games?baseOnly=1&limit=15&search=${encodeURIComponent(term)}`);
-      if (!cancelled) {
-        setHits((res.data?.games ?? []).filter(g => g.id !== excludeId));
-        setBusy(false);
-      }
+      if (!cancelled) setFound(res.data?.games ?? []);
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [q, value, excludeId]);
+  }, [term, searching, setFound]);
 
   if (value) {
     return (

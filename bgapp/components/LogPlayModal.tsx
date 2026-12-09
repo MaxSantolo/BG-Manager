@@ -1,11 +1,12 @@
 "use client";
 import { todayInput } from "@/lib/dates";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus, X, Loader2, CheckCircle, AlertCircle, Trophy, Search } from "lucide-react";
 import type { BggGameDetail } from "@/lib/bgg";
 import { apiFetch } from "@/lib/fetchClient";
 import { asWinMode, type WinMode } from "@/lib/winner";
+import { useKeyedState } from "@/lib/useKeyedState";
 import { type PlayPlayer } from "./PlayerPicker";
 import PlayFields from "./PlayFields";
 
@@ -58,8 +59,12 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
   const selectedGame = isOther ? null : (preselectedGame ?? games.find(g => g.id === gameId));
   // Editable here, but seeded from (and saved back to) the game's stored rule.
   // A game off the collection has none yet — default to "highest wins".
-  const [winMode, setWinMode] = useState<WinMode>(asWinMode(preselectedGame?.winMode));
-  useEffect(() => { setWinMode(asWinMode(selectedGame?.winMode)); }, [selectedGame?.id, selectedGame?.winMode]);
+  // Keyed to the game and its stored rule, so picking another game reseeds it
+  // in render, not by an effect (lib/useKeyedState).
+  const [winMode, setWinMode] = useKeyedState<string, WinMode>(
+    `${selectedGame?.id ?? ""}:${selectedGame?.winMode ?? ""}`,
+    () => asWinMode(selectedGame?.winMode),
+  );
 
   // Collection games matching what's typed, ranked so a short exact name (e.g.
   // "ICE") comes first instead of being cut off; the list is scrollable.

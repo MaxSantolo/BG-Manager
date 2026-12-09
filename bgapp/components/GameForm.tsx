@@ -18,6 +18,7 @@ import { WIN_MODES, asWinMode } from "@/lib/winner";
 import BaseGamePicker, { type BaseGame } from "@/components/BaseGamePicker";
 import SourceSelect, { type Source } from "@/components/PreorderSourceSelect";
 import { dec } from "@/lib/format";
+import { useKeyedState } from "@/lib/useKeyedState";
 
 type Mode = "collection" | "wishlist";
 
@@ -97,11 +98,9 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
   }, [status, sources]);
 
   // Bustine normalizzate
-  function extractSleevesFromInitial(data: any): { sleeveId: number; qty: number }[] {
-    if (Array.isArray(data?.gameSleeves)) {
-      return data.gameSleeves.map((gs: any) => ({ sleeveId: gs.sleeveId, qty: gs.qty }));
-    }
-    return [];
+  function extractSleevesFromInitial(data: Record<string, unknown>): { sleeveId: number; qty: number }[] {
+    if (!Array.isArray(data.gameSleeves)) return [];
+    return data.gameSleeves.map((gs: { sleeveId: number; qty: number }) => ({ sleeveId: gs.sleeveId, qty: gs.qty }));
   }
   const [sleevesData, setSleevesData] = useState<{ sleeveId: number; qty: number }[]>(
     extractSleevesFromInitial(initialData ?? {})
@@ -110,12 +109,13 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
   // Whether we're in "bgg selected" mode
   const [bggSelected, setBggSelected] = useState(!!bggId);
 
-  // Duplicate detection
+  // Duplicate detection: the answer belongs to the bggId it was asked for, so
+  // a new (or cleared) id starts with none, in render (lib/useKeyedState).
   type Duplicate = { kind: "collection" | "wishlist"; id: number; name: string; status?: string };
-  const [duplicate, setDuplicate] = useState<Duplicate | null>(null);
+  const [duplicate, setDuplicate] = useKeyedState<number | null, Duplicate | null>(bggId, () => null);
 
   useEffect(() => {
-    if (!bggId) { setDuplicate(null); return; }
+    if (!bggId) return;
     let cancelled = false;
     (async () => {
       const [colRes, wishRes] = await Promise.all([
@@ -138,7 +138,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
       setDuplicate(null);
     })();
     return () => { cancelled = true; };
-  }, [bggId, id, isWishlist]);
+  }, [bggId, id, isWishlist, setDuplicate]);
 
   function applyBggData(game: BggGameDetail) {
     setName(game.name);
@@ -403,7 +403,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
                 {bggRating && <span>★ {dec(parseFloat(bggRating), 1)}</span>}
                 {bggWeight && <span>⚖ {dec(parseFloat(bggWeight), 1)}</span>}
                 {minPlayers && maxPlayers && <span>👥 {minPlayers}–{maxPlayers}</span>}
-                {playTime && <span>⏱ {playTime}'</span>}
+                {playTime && <span>⏱ {playTime}&apos;</span>}
               </div>
               {mechanics.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-1">

@@ -1,4 +1,4 @@
 {
-  "buildCommand": "npx prisma migrate deploy && npm run db:drift && npx prisma generate && next build",
+  "buildCommand": "npm run lint && npx prisma migrate deploy && npm run db:drift && npx prisma generate && next build",
   "framework": "nextjs"
 }

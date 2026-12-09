@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Trash2, AlertTriangle } from "lucide-react";
 
 interface Sleeve {
@@ -23,8 +23,9 @@ interface Props {
 export default function SleeveEditor({ value, onChange }: Props) {
   const [allSleeves, setAllSleeves] = useState<Sleeve[]>([]);
   // Snapshot of qty already credited to this game in the server-computed `available`.
-  // We keep it stable so changing the input doesn't make `available` "drift".
-  const initialQtyById = useRef<Map<number, number>>(new Map(value.map(e => [e.sleeveId, e.qty])));
+  // Fixed at mount so changing the input doesn't make `available` "drift": a
+  // constant read in render is state never set, not a ref.
+  const [initialQtyById] = useState(() => new Map(value.map(e => [e.sleeveId, e.qty])));
 
   useEffect(() => {
     fetch("/api/sleeves/all")
@@ -36,7 +37,7 @@ export default function SleeveEditor({ value, onChange }: Props) {
   function remainingFor(sleeveId: number, qty: number): number {
     const sleeve = allSleeves.find(s => s.id === sleeveId);
     if (!sleeve) return 0;
-    const credit = initialQtyById.current.get(sleeveId) ?? 0;
+    const credit = initialQtyById.get(sleeveId) ?? 0;
     return sleeve.quantity + credit - qty;
   }
 
