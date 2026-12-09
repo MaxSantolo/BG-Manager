@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "TZ=UTC next dev",
     "build": "npx prisma generate && next build",
+    "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code",
     "start": "TZ=UTC next start",
     "lint": "eslint",
     "db:migrate": "npx prisma migrate deploy",
