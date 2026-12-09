@@ -18,7 +18,8 @@ export async function GET(req: NextRequest) {
       ...(exclude.length ? { id: { notIn: exclude } } : {}),
     },
     select: {
-      id: true, name: true, thumbnail: true, image: true,
+      // A preview: the thumbnail is the cover it draws (lib/bggCover).
+      id: true, name: true, thumbnail: true,
       bggRating: true, bggWeight: true, minPlayers: true,
       maxPlayers: true, playTime: true, yearPublished: true,
       bggId: true,

@@ -20,6 +20,7 @@ import SourceSelect, { type Source } from "@/components/PreorderSourceSelect";
 import { dec } from "@/lib/format";
 import { useKeyedState } from "@/lib/useKeyedState";
 import RemoteImage from "@/components/RemoteImage";
+import { screenCover } from "@/lib/bggCover";
 
 type Mode = "collection" | "wishlist";
 
@@ -310,6 +311,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
   }
 
   const hasBggInfo = !!(thumbnail || image || bggRating || designers.length || description);
+  const cover = screenCover({ thumbnail, image });
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-3xl">
@@ -381,8 +383,8 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
         {!id && hasBggInfo && (
           <div className="flex gap-4 mt-2 p-3 rounded-lg"
             style={{ backgroundColor: "var(--bg-elevated)" }}>
-            {(image || thumbnail) && (
-              <RemoteImage src={image || thumbnail} alt={name}
+            {cover && (
+              <RemoteImage src={cover} alt={name}
                 className="w-24 h-24 object-contain rounded flex-shrink-0" />
             )}
             <div className="flex-1 min-w-0 space-y-1.5">

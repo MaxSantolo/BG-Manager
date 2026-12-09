@@ -10,7 +10,6 @@ interface Game {
   id: number;
   name: string;
   thumbnail: string | null;
-  image: string | null;
   bggRating: number | null;
   bggWeight: number | null;
   minPlayers: number | null;
@@ -151,8 +150,8 @@ export default function RandomPicker() {
               {game && !loading && (
                 <div className="w-full space-y-3">
                   <div className="flex gap-4 items-start">
-                    {(game.image || game.thumbnail) ? (
-                      <RemoteImage src={game.image || game.thumbnail!} alt={game.name}
+                    {game.thumbnail ? (
+                      <RemoteImage src={game.thumbnail} alt={game.name}
                         className="w-24 h-24 object-contain rounded flex-shrink-0" />
                     ) : (
                       <div className="w-24 h-24 rounded flex-shrink-0 flex items-center justify-center"

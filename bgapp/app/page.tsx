@@ -7,6 +7,7 @@ import SyncAllButton from "@/components/SyncAllButton";
 import PlaysHeatmap from "@/components/PlaysHeatmap";
 import { OUT_OF_COLLECTION } from "@/lib/status";
 import { findNeverPlayed } from "@/lib/neverPlayed";
+import { screenCover } from "@/lib/bggCover";
 import { playsByDay } from "@/lib/playCalendar";
 import { parsePlayers } from "@/lib/playPlayers";
 import { APP_TZ, dayInput, formatDay, formatDayNum, todayInput } from "@/lib/dates";
@@ -120,6 +121,7 @@ export default async function Home() {
   const totalInvested = aggregate._sum.cost ?? 0;
   const toPay = preorders.filter((g) => !g.preorderPaid).reduce((s, g) => s + (g.cost ?? 0), 0);
   const pick = pickOfTheDay(neverPlayed, today);
+  const pickCover = pick && screenCover(pick);
   const todayLong = new Intl.DateTimeFormat("it-IT", {
     weekday: "long", day: "numeric", month: "long", timeZone: "UTC",
   }).format(new Date(`${today}T00:00:00Z`));
@@ -195,8 +197,8 @@ export default async function Home() {
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>Hai giocato tutto. Complimenti.</p>
           ) : (
             <Link href={`/collection/${pick.id}`} className="flex gap-4 items-start" style={{ textDecoration: "none" }}>
-              {pick.image || pick.thumbnail
-                ? <RemoteImage src={pick.image ?? pick.thumbnail!} alt="" className="w-24 h-24 object-contain rounded-lg flex-shrink-0" />
+              {pickCover
+                ? <RemoteImage src={pickCover} alt="" className="w-24 h-24 object-contain rounded-lg flex-shrink-0" />
                 : <div className="w-24 h-24 rounded-lg flex-shrink-0 flex items-center justify-center"
                     style={{ backgroundColor: "var(--bg-elevated)" }}><Sparkles size={22} style={{ color: "var(--text-muted)" }} /></div>}
               <div className="min-w-0 space-y-1.5">

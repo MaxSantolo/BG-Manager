@@ -13,6 +13,7 @@ import CardsPanel from "@/components/CardsPanel";
 import { parseCardSets } from "@/lib/cardSizes";
 import { eur, dec } from "@/lib/format";
 import RemoteImage from "@/components/RemoteImage";
+import { screenCover } from "@/lib/bggCover";
 
 export default async function GameDetailPage({
   params,
@@ -43,6 +44,7 @@ export default async function GameDetailPage({
     prisma.sleeve.findMany({ orderBy: { size: "asc" }, select: { id: true, size: true, label: true, quantity: true } }),
   ]);
   if (!game) notFound();
+  const cover = screenCover(game, "subject");
 
   let designers: string[] = [];
   try { designers = JSON.parse(game.designers ?? "[]"); } catch { designers = []; }
@@ -116,9 +118,9 @@ export default async function GameDetailPage({
 
       {/* BGG Hero card — always shown if there's any data to display */}
       <div className="card flex flex-col sm:flex-row gap-4 sm:gap-5">
-        {(game.image || game.thumbnail) ? (
+        {cover ? (
           <RemoteImage eager
-            src={game.image || game.thumbnail || ""}
+            src={cover}
             alt={game.name}
             className="w-32 h-32 object-contain rounded flex-shrink-0 self-start"
           />

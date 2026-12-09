@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { BGG_THUMB_MIN_SIDE } from "@/lib/bggCover";
 
 /**
  * Covers for the report image: fetched, sized and cached here, before drawing,
@@ -12,8 +13,6 @@ import { unstable_cache } from "next/cache";
  * per cover serves every layout and format.
  */
 
-/** BGG's thumbnail fits 200×150, so its larger side is at least 150px. */
-const THUMB_PX = 150;
 const BUCKETS = [64, 128, 240, 360, 540, 720, 1080];
 const MONTH = 60 * 60 * 24 * 30;
 
@@ -56,7 +55,7 @@ export interface CoverSource { thumbnail: string | null; image: string | null }
  * Satori fetches itself (slow, but right).
  */
 export async function coverFor(c: CoverSource, drawnPx: number): Promise<string | null> {
-  const url = (drawnPx <= THUMB_PX && c.thumbnail) || c.image || c.thumbnail;
+  const url = (drawnPx <= BGG_THUMB_MIN_SIDE && c.thumbnail) || c.image || c.thumbnail;
   if (!url) return null;
   if (!(await sharpLoads())) return url;
   try {

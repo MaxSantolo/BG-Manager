@@ -5,10 +5,10 @@ import type { CSSProperties } from "react";
  * the generated report. The one place that decides how they load: lazy and
  * async by default, `eager` for the image that is the page's main content.
  *
- * A plain <img>, on purpose: these come from CDNs that already serve sized
- * variants (BGG's cf.geekdo-images.com), and next/image would route each one
- * through Vercel's optimizer, a metered quota. The no-img-element rule stays
- * on for the rest of the app, so a new raw <img> is flagged and comes here.
+ * A plain <img>, on purpose: next/image would route each one through
+ * Vercel's optimizer, a metered quota. The no-img-element rule stays on for
+ * the rest of the app, so a new raw <img> is flagged and comes here.
+ * Which of BGG's two cover sizes to pass: lib/bggCover.screenCover.
  */
 export default function RemoteImage({
   src, alt = "", className, style, width, height, eager = false, onLoad, onError,
