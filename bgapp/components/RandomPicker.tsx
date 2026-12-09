@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dice5, RefreshCw, X, ExternalLink, Star, Users, Clock } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
 import { dec } from "@/lib/format";
+import RemoteImage from "@/components/RemoteImage";
 
 interface Game {
   id: number;
@@ -151,7 +152,7 @@ export default function RandomPicker() {
                 <div className="w-full space-y-3">
                   <div className="flex gap-4 items-start">
                     {(game.image || game.thumbnail) ? (
-                      <img src={game.image || game.thumbnail!} alt={game.name}
+                      <RemoteImage src={game.image || game.thumbnail!} alt={game.name}
                         className="w-24 h-24 object-contain rounded flex-shrink-0" />
                     ) : (
                       <div className="w-24 h-24 rounded flex-shrink-0 flex items-center justify-center"

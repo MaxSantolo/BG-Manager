@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pencil, Trash2, Check, X, Loader2, MapPin, Merge, Archive, Plus, Truck, type LucideIcon } from "lucide-react";
 import { Avatar } from "@/components/PlayerPicker";
 import { apiFetch } from "@/lib/fetchClient";
+import RemoteImage from "@/components/RemoteImage";
 
 interface Player {
   id: number; name: string; bggUsername: string | null; avatarUrl: string | null; playCount: number;
@@ -210,8 +211,7 @@ function PlaceRow({ place, onChange, onDelete }: {
     <div className="card space-y-2">
       <div className="flex items-center gap-3">
         {place.imageUrl
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={place.imageUrl} alt="" className="w-[34px] h-[34px] rounded object-cover flex-shrink-0" />
+          ? <RemoteImage src={place.imageUrl} alt="" className="w-[34px] h-[34px] rounded object-cover flex-shrink-0" />
           : <div className="w-[34px] h-[34px] rounded flex items-center justify-center flex-shrink-0"
               style={{ backgroundColor: "var(--bg-elevated)" }}>
               <MapPin size={16} style={{ color: "var(--text-muted)" }} />

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Plus, Star } from "lucide-react";
 import { GAME_TYPES } from "@/lib/types";
+import RemoteImage from "@/components/RemoteImage";
 
 interface SearchParams {
   search?: string;
@@ -71,7 +72,7 @@ export default async function WishlistPage({
               style={{ textDecoration: "none" }}
             >
               {game.thumbnail && (
-                <img
+                <RemoteImage
                   src={game.thumbnail}
                   alt=""
                   className="w-16 h-16 object-contain rounded flex-shrink-0"

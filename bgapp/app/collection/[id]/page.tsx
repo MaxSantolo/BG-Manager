@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDay } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, ExternalLink, Star, Trophy, Clock, Plus, MapPin, Puzzle } from "lucide-react";
+import { ChevronLeft, ExternalLink, Star, Trophy, Clock, MapPin, Puzzle } from "lucide-react";
 import GameForm from "@/components/GameForm";
 import LoanManager from "@/components/LoanManager";
 import LogPlayModal from "@/components/LogPlayModal";
@@ -12,6 +12,7 @@ import { parsePlayers } from "@/lib/playPlayers";
 import CardsPanel from "@/components/CardsPanel";
 import { parseCardSets } from "@/lib/cardSizes";
 import { eur, dec } from "@/lib/format";
+import RemoteImage from "@/components/RemoteImage";
 
 export default async function GameDetailPage({
   params,
@@ -116,7 +117,7 @@ export default async function GameDetailPage({
       {/* BGG Hero card — always shown if there's any data to display */}
       <div className="card flex flex-col sm:flex-row gap-4 sm:gap-5">
         {(game.image || game.thumbnail) ? (
-          <img
+          <RemoteImage eager
             src={game.image || game.thumbnail || ""}
             alt={game.name}
             className="w-32 h-32 object-contain rounded flex-shrink-0 self-start"

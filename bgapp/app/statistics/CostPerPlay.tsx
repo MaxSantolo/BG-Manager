@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { eur, num } from "@/lib/format";
+import RemoteImage from "@/components/RemoteImage";
 
 interface Item { id: number; name: string; thumbnail: string | null; cost: number; plays: number; perPlay: number | null }
 
@@ -27,7 +28,7 @@ function List({ title, note, items, value, empty }: {
               <Link href={`/collection/${g.id}?from=${encodeURIComponent("/statistics")}`}
                 className="flex items-center gap-2.5" style={{ textDecoration: "none" }}>
                 {g.thumbnail
-                  ? <img src={g.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
+                  ? <RemoteImage src={g.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
                   : <span className="w-8 h-8 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />}
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm truncate" style={{ color: "var(--text-primary)" }}>{g.name}</span>

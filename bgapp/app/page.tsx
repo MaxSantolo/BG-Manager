@@ -11,6 +11,7 @@ import { playsByDay } from "@/lib/playCalendar";
 import { parsePlayers } from "@/lib/playPlayers";
 import { APP_TZ, dayInput, formatDay, formatDayNum, todayInput } from "@/lib/dates";
 import { eur, eurRound, dec } from "@/lib/format";
+import RemoteImage from "@/components/RemoteImage";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,7 @@ function Section({ title, href, children, className = "" }: {
 
 function Thumb({ src }: { src: string | null }) {
   return src
-    ? <img src={src} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
+    ? <RemoteImage src={src} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
     : <div className="w-8 h-8 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />;
 }
 
@@ -195,7 +196,7 @@ export default async function Home() {
           ) : (
             <Link href={`/collection/${pick.id}`} className="flex gap-4 items-start" style={{ textDecoration: "none" }}>
               {pick.image || pick.thumbnail
-                ? <img src={pick.image ?? pick.thumbnail!} alt="" className="w-24 h-24 object-contain rounded-lg flex-shrink-0" />
+                ? <RemoteImage src={pick.image ?? pick.thumbnail!} alt="" className="w-24 h-24 object-contain rounded-lg flex-shrink-0" />
                 : <div className="w-24 h-24 rounded-lg flex-shrink-0 flex items-center justify-center"
                     style={{ backgroundColor: "var(--bg-elevated)" }}><Sparkles size={22} style={{ color: "var(--text-muted)" }} /></div>}
               <div className="min-w-0 space-y-1.5">

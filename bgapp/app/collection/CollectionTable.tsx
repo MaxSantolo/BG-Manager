@@ -10,6 +10,7 @@ import { OUT_OF_COLLECTION } from "@/lib/status";
 import StatusBadge from "@/components/StatusBadge";
 import GameCard from "./GameCard";
 import { eur, dec } from "@/lib/format";
+import RemoteImage from "@/components/RemoteImage";
 
 interface GameSleeve {
   qty: number;
@@ -218,7 +219,7 @@ export default function CollectionTable({
                 style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)" }}>
                 {g.thumbnail ? (
                   <>
-                    <img src={g.thumbnail} alt={g.name} loading="lazy"
+                    <RemoteImage src={g.thumbnail} alt={g.name}
                       className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />
                     {/* nome: sempre visibile al tocco, al passaggio del mouse dove il mouse c'è */}
                     {/* il padding sta fuori dal line-clamp, se no la terza riga spunta nel padding */}
@@ -287,7 +288,7 @@ export default function CollectionTable({
                 <td>
                   <div className="flex items-center gap-2">
                     {game.thumbnail && (
-                      <img src={game.thumbnail} alt="" className="w-8 h-8 object-contain rounded" />
+                      <RemoteImage src={game.thumbnail} alt="" className="w-8 h-8 object-contain rounded" />
                     )}
                     <Link
                       href={`/collection/${game.id}?from=${encodeURIComponent(fromUrl)}`}

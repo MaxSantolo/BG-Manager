@@ -55,7 +55,8 @@ function rpc(ws) {
     if (msg.id && pending.has(msg.id)) {
       const { resolve, reject } = pending.get(msg.id);
       pending.delete(msg.id);
-      msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
+      if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+      else resolve(msg.result);
     }
   });
   return (method, params = {}, sessionId) =>
@@ -260,8 +261,8 @@ async function readDevToolsPort(profile) {
   } finally {
     // Cleanup anche sui percorsi di errore: un Chrome orfano resterebbe vivo con
     // la sessione BGG nel profilo su disco.
-    try { ws && ws.close(); } catch {}
-    try { chrome && chrome.kill(); } catch {}
+    try { ws?.close(); } catch {}
+    try { chrome?.kill(); } catch {}
     await sleep(300);
     try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
   }

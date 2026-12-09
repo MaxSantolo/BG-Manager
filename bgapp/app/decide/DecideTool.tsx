@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Dice5, Users, Clock, Brain, Star, Loader2, RotateCcw, Info } from "lucide-react";
 import { dec } from "@/lib/format";
+import RemoteImage from "@/components/RemoteImage";
 
 interface Game {
   id: number;
@@ -217,8 +218,7 @@ export default function DecideTool() {
         <div className="card flex items-center gap-4"
           style={{ border: "1px solid var(--accent-red)" }}>
           {picked.thumbnail && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={picked.thumbnail} alt="" className="w-20 h-20 object-contain rounded flex-shrink-0" />
+            <RemoteImage src={picked.thumbnail} alt="" className="w-20 h-20 object-contain rounded flex-shrink-0" />
           )}
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-0.5" style={{ color: "var(--accent-red-light)" }}>
@@ -260,8 +260,7 @@ export default function DecideTool() {
               className="card flex items-center gap-3 hover:opacity-80 transition-opacity"
               style={picked?.id === g.id ? { border: "1px solid var(--accent-red)" } : undefined}>
               {g.thumbnail ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={g.thumbnail} alt="" className="w-12 h-12 object-contain rounded flex-shrink-0" />
+                <RemoteImage src={g.thumbnail} alt="" className="w-12 h-12 object-contain rounded flex-shrink-0" />
               ) : (
                 <div className="w-12 h-12 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />
               )}

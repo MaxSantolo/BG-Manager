@@ -6,6 +6,7 @@ import { Check, Loader2, MapPin } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { apiFetch } from "@/lib/fetchClient";
+import RemoteImage from "@/components/RemoteImage";
 
 interface Game {
   id: number;
@@ -59,7 +60,7 @@ export default function NeverPlayedList({ initialGames }: { initialGames: Game[]
         {games.map(g => (
           <div key={g.id} className="card p-3.5 flex items-center gap-3">
             {g.thumbnail
-              ? <img src={g.thumbnail} alt="" className="w-14 h-14 object-contain rounded flex-shrink-0" />
+              ? <RemoteImage src={g.thumbnail} alt="" className="w-14 h-14 object-contain rounded flex-shrink-0" />
               : <div className="w-14 h-14 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />}
 
             <div className="flex-1 min-w-0">

@@ -9,6 +9,7 @@ import { asWinMode, type WinMode } from "@/lib/winner";
 import { useKeyedState } from "@/lib/useKeyedState";
 import { type PlayPlayer } from "./PlayerPicker";
 import PlayFields from "./PlayFields";
+import RemoteImage from "@/components/RemoteImage";
 
 interface Game {
   id: number;
@@ -268,7 +269,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                       <div className="flex items-center gap-2 p-2 rounded-lg"
                         style={{ backgroundColor: "var(--bg-elevated)" }}>
                         {selectedGame.thumbnail && (
-                          <img src={selectedGame.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
+                          <RemoteImage src={selectedGame.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
                         )}
                         <span className="flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                           {selectedGame.name}
@@ -323,7 +324,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                           <div className="flex items-center gap-2 p-2 rounded-lg"
                             style={{ backgroundColor: "var(--bg-elevated)" }}>
                             {bggPicked.thumbnail && (
-                              <img src={bggPicked.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
+                              <RemoteImage src={bggPicked.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
                             )}
                             <span className="flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                               {bggPicked.name}
@@ -363,7 +364,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                                 onClick={() => { setGameId(g.id); setGameQuery(""); }}
                                 className="w-full text-left px-3 py-1.5 hover:bg-white/5 flex items-center gap-2">
                                 {g.thumbnail
-                                  ? <img src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
+                                  ? <RemoteImage src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
                                   : <div className="w-6 h-6 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-card)" }} />}
                                 <span style={{ color: "var(--text-primary)" }}>{g.name}</span>
                               </button>

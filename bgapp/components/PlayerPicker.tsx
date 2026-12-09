@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Plus, Trash2, X, Loader2, UserPlus, AlertCircle } from "lucide-react";
 import { autoWinFlags, TEAMS, type WinMode } from "@/lib/winner";
+import RemoteImage from "@/components/RemoteImage";
 
 export interface PlayPlayer {
   name: string;
@@ -63,8 +64,7 @@ function initials(name: string): string {
 export function Avatar({ name, url, size = 26 }: { name: string; url?: string | null; size?: number }) {
   if (url) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt="" width={size} height={size}
+      <RemoteImage src={url} alt="" width={size} height={size}
         className="rounded-full object-cover flex-shrink-0"
         style={{ width: size, height: size }} />
     );
@@ -91,6 +91,20 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
   const [busy, setBusy]         = useState(false);
   const [err, setErr]           = useState<string | null>(null);
 
+  // A row seeded from the BGG username alone shows the account name; once the
+  // registry is here, prefer the name that history already uses. An Effect
+  // Event: it reads the rows as they are when the registry lands, not as they
+  // were at mount (the old closure overwrote rows edited in the meantime).
+  const preferKnownNames = useEffectEvent((list: RegistryPlayer[]) => {
+    const normalised = players.map(p => {
+      if (!p.username || p.name !== p.username) return p;
+      const known = list.find(r => r.bggUsername === p.username);
+      return known ? { ...p, name: known.name } : p;
+    });
+    if (normalised.some((p, i) => p.name !== players[i].name)) onChange(normalised);
+  });
+
+  // The registry is fetched once per mount.
   useEffect(() => {
     let cancelled = false;
     fetch("/api/players")
@@ -99,20 +113,10 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
         if (cancelled) return;
         const list: RegistryPlayer[] = d.players ?? [];
         setRegistry(list);
-
-        // A row seeded from the BGG username alone shows the account name; once
-        // the registry is here, prefer the name that history already uses.
-        const normalised = players.map(p => {
-          if (!p.username || p.name !== p.username) return p;
-          const known = list.find(r => r.bggUsername === p.username);
-          return known ? { ...p, name: known.name } : p;
-        });
-        if (normalised.some((p, i) => p.name !== players[i].name)) onChange(normalised);
+        preferKnownNames(list);
       })
       .catch(() => setRegistry([]));
     return () => { cancelled = true; };
-    // Registry is fetched once per mount; the rows are only read here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const avatarFor = (p: PlayPlayer) =>
@@ -143,12 +147,15 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
   // opening an existing play keeps its stored winners untouched.
   const rule = `${winMode}|${noWinners}`;
   const prevRule = useRef(rule);
+  // Reacts to the rule only; the rows are read as they are now (Effect Event).
+  const rederiveWins = useEffectEvent(() => {
+    const next = withAutoWins(players);
+    if (next.some((p, i) => p.win !== players[i].win)) onChange(next);
+  });
   useEffect(() => {
     if (prevRule.current === rule) return;
     prevRule.current = rule;
-    const next = withAutoWins(players);
-    if (next.some((p, i) => p.win !== players[i].win)) onChange(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    rederiveWins();
   }, [rule]);
 
   function remove(i: number) {

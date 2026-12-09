@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Search, X, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
 import { useKeyedState } from "@/lib/useKeyedState";
+import RemoteImage from "@/components/RemoteImage";
 
 export interface BaseGame { id: number; name: string }
 
@@ -65,7 +66,7 @@ export default function BaseGamePicker({
             <button key={g.id} type="button" onClick={() => { onChange({ id: g.id, name: g.name }); setQ(""); }}
               className="w-full text-left px-3 py-1.5 hover:bg-white/5 flex items-center gap-2">
               {g.thumbnail
-                ? <img src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
+                ? <RemoteImage src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
                 : <div className="w-6 h-6 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-card)" }} />}
               <span className="flex-1 truncate" style={{ color: "var(--text-primary)" }}>{g.name}</span>
               {g.yearPublished && <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>{g.yearPublished}</span>}

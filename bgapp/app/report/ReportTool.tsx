@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, Loader2, Image as ImageIcon, Calendar, Dices, Clock } from "lucide-react";
 import DateInput from "@/components/DateInput";
+import RemoteImage from "@/components/RemoteImage";
 
 interface ReportGame {
   key: string;
@@ -171,9 +172,8 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
                 className="relative rounded overflow-hidden mb-1.5 break-inside-avoid"
                 style={{ backgroundColor: "var(--bg-elevated)" }}>
                 {g.thumbnail ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={g.thumbnail} alt={g.name}
-                    className="w-full h-auto block" loading="lazy" />
+                  <RemoteImage src={g.thumbnail} alt={g.name}
+                    className="w-full h-auto block" />
                 ) : (
                   <div className="w-full flex items-center justify-center text-center px-1 py-6"
                     style={{ color: "var(--text-muted)", fontSize: 9 }}>

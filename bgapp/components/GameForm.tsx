@@ -19,6 +19,7 @@ import BaseGamePicker, { type BaseGame } from "@/components/BaseGamePicker";
 import SourceSelect, { type Source } from "@/components/PreorderSourceSelect";
 import { dec } from "@/lib/format";
 import { useKeyedState } from "@/lib/useKeyedState";
+import RemoteImage from "@/components/RemoteImage";
 
 type Mode = "collection" | "wishlist";
 
@@ -381,7 +382,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
           <div className="flex gap-4 mt-2 p-3 rounded-lg"
             style={{ backgroundColor: "var(--bg-elevated)" }}>
             {(image || thumbnail) && (
-              <img src={image || thumbnail} alt={name}
+              <RemoteImage src={image || thumbnail} alt={name}
                 className="w-24 h-24 object-contain rounded flex-shrink-0" />
             )}
             <div className="flex-1 min-w-0 space-y-1.5">
