@@ -47,7 +47,9 @@ export async function POST(req: NextRequest) {
     let cookie: string | undefined;
     // Reads succeed with the API key alone, so a broken write path (expired
     // cookie, endpoint BGG moved, failed login) would otherwise leave the sync
-    // looking healthy while every write fails. Every caller shows this as is.
+    // looking healthy while every write fails. Every caller shows this as is,
+    // so it also carries what keeps writes from landing as meant: duplicate
+    // BGG entries (only one gets the writes) and changes still pending.
     let writeProblem: BggWriteProblem = null;
     if (settings.bggCookie?.trim()) {
       // A pasted browser cookie is the working write path (login is Cloudflare-blocked).
@@ -65,6 +67,12 @@ export async function POST(req: NextRequest) {
     const push = cookie && !writeProblem ? PushBudget.of(PUSH_BUDGET_MS) : undefined;
     const collection = await syncCollection(username, cookie, push);
     const plays      = await syncPlays(username, cookie, push);
+
+    if (collection.duplicates.length) {
+      const names = collection.duplicates.map(d => `${d.name} (${d.entries})`).join(", ");
+      const dup = `Su BGG ci sono voci doppie per: ${names}. L'app ne segue una sola: togli le altre dalla collezione BGG.`;
+      writeProblem = writeProblem ? `${writeProblem} ${dup}` : dup;
+    }
 
     const pending = await countPending();
     if (pending > 0) {

@@ -5,6 +5,7 @@ import { isUniqueViolation } from "@/lib/dupCheck";
 import { classifyFlags, wishlistPriority, isWishlistStatus, parseStatusConfig, type StatusDef } from "@/lib/status";
 import { parsePlaysXml, bggPlayIdentity, localPlayIdentity, type BggPlay } from "@/lib/bggPlays";
 import { pushPendingGames, pushPendingPlays, type PushBudget } from "@/lib/bggOutbox";
+import { pickCollectionEntry } from "@/lib/bggCollection";
 
 /**
  * Reads are authenticated with the BGG API key. The session cookie is only
@@ -123,7 +124,10 @@ export interface CollectionSyncResult {
   enriched: number;
   statusChanged: number;
   wishlistImported: number;
+  /** Games (not entries) in the BGG collection that map to a status. */
   total: number;
+  /** Games with more than one such entry on BGG: only one is followed (lib/bggCollection). */
+  duplicates: { bggId: number; name: string; entries: number }[];
 }
 
 /** BGG answers 202 while it builds the collection export — retry with backoff. */
@@ -188,8 +192,19 @@ export async function syncCollection(username: string, cookie?: string, push?: P
   });
   const existingByBgg = new Map(existing.map(g => [g.bggId!, g]));
 
+  // One BGG entry per game, by the shared rule (lib/bggCollection): applying
+  // every copy in turn made collId and status flip between them on each sync.
+  const entriesByBgg = new Map<number, BggCollectionGame[]>();
+  for (const g of bggGames) entriesByBgg.set(g.bggId, [...(entriesByBgg.get(g.bggId) ?? []), g]);
+  const chosen: BggCollectionGame[] = [];
+  const duplicates: CollectionSyncResult["duplicates"] = [];
+  for (const [bggId, entries] of entriesByBgg) {
+    chosen.push(pickCollectionEntry(entries, existingByBgg.get(bggId)?.bggCollId ?? null));
+    if (entries.length > 1) duplicates.push({ bggId, name: entries[0].name, entries: entries.length });
+  }
+
   let imported = 0, enriched = 0, statusChanged = 0;
-  for (const g of bggGames) {
+  for (const g of chosen) {
     const local = existingByBgg.get(g.bggId);
     if (local) {
       // Newer here than the snapshot: BGG's copy of this row is stale.
@@ -243,7 +258,7 @@ export async function syncCollection(username: string, cookie?: string, push?: P
 
   const wishlistImported = await syncWishlist(wishlist, expansionIds);
 
-  return { imported, enriched, statusChanged, wishlistImported, total: bggGames.length };
+  return { imported, enriched, statusChanged, wishlistImported, total: chosen.length, duplicates };
 }
 
 /**

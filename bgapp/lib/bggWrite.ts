@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { bggLogin } from "@/lib/bggAuth";
 import { getBggUser } from "@/lib/bgg";
 import { flagsForStatus, parseStatusConfig, type StatusDef } from "@/lib/status";
+import { pickCollectionEntry } from "@/lib/bggCollection";
 
 /**
  * Writing to BGG goes through geekplay.php, the site's own AJAX endpoint —
@@ -321,12 +322,16 @@ async function findOwnColl(cookie: string, username: string, bggId: number): Pro
   try {
     const data = await res.json();
     const items: CollectionLookupItem[] = data.items ?? [];
-    const mine = items.find(i => {
-      const u = typeof i.user === "string" ? i.user : i.user?.username;
-      return u?.toLowerCase() === username.toLowerCase();
-    });
-    if (mine?.collid) return { state: "found", collId: Number(mine.collid) };
-    return { state: "absent" };
+    const mine = items
+      .filter(i => {
+        const u = typeof i.user === "string" ? i.user : i.user?.username;
+        return u?.toLowerCase() === username.toLowerCase();
+      })
+      .map(i => ({ collId: Number(i.collid) || null }))
+      .filter(i => i.collId != null);
+    if (!mine.length) return { state: "absent" };
+    // Several entries for the game: the same one the sync follows (lib/bggCollection).
+    return { state: "found", collId: pickCollectionEntry(mine, null).collId! };
   } catch {
     return { state: "unknown" };
   }
