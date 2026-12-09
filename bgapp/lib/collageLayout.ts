@@ -1,4 +1,4 @@
-/** Pure layout maths, shared by the PNG renderer and the on-screen preview. */
+/** Masonry maths for the report collage (used by lib/reportLayout). */
 
 export interface Sized {
   ratio: number;   // width / height

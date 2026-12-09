@@ -35,7 +35,7 @@ export default function ReportPage() {
           </h1>
         </div>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-          Scegli un periodo e scarica un collage delle copertine dei giochi giocati.
+          Scegli un periodo e scarica un&apos;immagine dei giochi giocati: collage, griglia o classifica, larga, quadrata o per le storie.
         </p>
       </div>
       <ReportTool presets={ranges} />

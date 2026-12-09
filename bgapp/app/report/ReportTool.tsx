@@ -1,68 +1,119 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Loader2, Image as ImageIcon, Calendar, Dices, Clock } from "lucide-react";
+import { Download, Loader2, Image as ImageIcon, Calendar, Dices, Clock, Sparkles, AlertCircle } from "lucide-react";
 import DateInput from "@/components/DateInput";
 import RemoteImage from "@/components/RemoteImage";
+import { useKeyedState } from "@/lib/useKeyedState";
+import {
+  DEFAULT_TITLE, LIMITS, reportQuery,
+  type ReportFormat, type ReportLayout, type ReportOptions,
+} from "@/lib/reportLayout";
 
-interface ReportGame {
-  key: string;
-  name: string;
-  thumbnail: string | null;
-  plays: number;
-  ratio: number;
-}
-
-interface Report {
-  from: string;
-  to: string;
+interface ReportSummary {
   totalPlays: number;
   totalGames: number;
   totalMinutes: number;
-  games: ReportGame[];
+  totalNew: number;
+  games: unknown[];
 }
 
 export interface Preset { label: string; from: string; to: string }
 
+const LAYOUT_CHOICES: { value: ReportLayout; label: string }[] = [
+  { value: "collage", label: "Collage" },
+  { value: "grid",    label: "Griglia" },
+  { value: "list",    label: "Classifica" },
+];
+const FORMAT_CHOICES: { value: ReportFormat; label: string }[] = [
+  { value: "wide",   label: "Largo" },
+  { value: "square", label: "Quadrato" },
+  { value: "story",  label: "Storia" },
+];
+const LIMIT_CHOICES = LIMITS.map(n => ({ value: n, label: n === 0 ? "Tutti" : `Primi ${n}` }));
+
+function Choice<T extends string | number>({ value, options, onChange }: {
+  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map(o => (
+        <button key={String(o.value)} type="button" onClick={() => onChange(o.value)}
+          aria-pressed={value === o.value}
+          className="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+          style={{
+            backgroundColor: value === o.value ? "var(--accent-red)" : "var(--bg-elevated)",
+            color: value === o.value ? "var(--text-primary)" : "var(--text-secondary)",
+            border: `1px solid ${value === o.value ? "var(--accent-red)" : "var(--border)"}`,
+          }}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+  return (
+    <label className="flex items-center gap-2 cursor-pointer">
+      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
+      <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{children}</span>
+    </label>
+  );
+}
+
 export default function ReportTool({ presets }: { presets: Preset[] }) {
   // Defaults come from the server so "today" is computed once, in the user's
   // timezone, with no hydration mismatch.
-  const [from, setFrom]   = useState(presets[0].from);
-  const [to, setTo]       = useState(presets[0].to);
-  const [title, setTitle] = useState("Partite giocate");
+  const [from, setFrom]     = useState(presets[0].from);
+  const [to, setTo]         = useState(presets[0].to);
+  const [title, setTitle]   = useState(DEFAULT_TITLE);
+  const [layout, setLayout] = useState<ReportLayout>("collage");
+  const [format, setFormat] = useState<ReportFormat>("wide");
+  const [limit, setLimit]   = useState<number>(0);
   const [badges, setBadges] = useState(true);
-  const [report, setReport] = useState<(Report & { key: string }) | null>(null);
+  const [hours, setHours]   = useState(true);
+  const [news, setNews]     = useState(true);
   const [generating, setGenerating] = useState(false);
 
-  // Loading is derived: the result remembers which range produced it.
+  // The numbers above the preview: the answer belongs to its range (lib/useKeyedState).
   const rangeKey = `${from}|${to}`;
-  const loading  = report?.key !== rangeKey;
+  const [summary, setSummary] = useKeyedState<string, ReportSummary | null>(rangeKey, () => null);
+  const loading = summary === null;
 
   useEffect(() => {
     if (!from || !to) return;
     let cancelled = false;
     fetch(`/api/report?from=${from}&to=${to}`)
       .then(r => r.json())
-      .then(d => { if (!cancelled) setReport({ ...d, key: rangeKey }); })
-      .catch(() => {
-        if (!cancelled)
-          setReport({ from, to, totalPlays: 0, totalGames: 0, totalMinutes: 0, games: [], key: rangeKey });
-      });
+      .then(d => { if (!cancelled) setSummary(d); })
+      .catch(() => { if (!cancelled) setSummary({ totalPlays: 0, totalGames: 0, totalMinutes: 0, totalNew: 0, games: [] }); });
     return () => { cancelled = true; };
-  }, [from, to, rangeKey]);
+  }, [from, to, setSummary]);
 
-  /** Fetch as a blob so the file downloads with a sensible name. */
+  // Typing a title shouldn't render an image per keystroke.
+  const [settledTitle, setSettledTitle] = useState(title);
+  useEffect(() => {
+    const t = setTimeout(() => setSettledTitle(title), 700);
+    return () => clearTimeout(t);
+  }, [title]);
+
+  const options: ReportOptions = { from, to, title, layout, format, limit, badges, hours, news };
+  const imageUrl   = `/api/report/image?${reportQuery(options)}`;
+  const previewUrl = `/api/report/image?${reportQuery({ ...options, title: settledTitle })}`;
+  // The preview IS the image: one renderer for screen and download.
+  const [preview, setPreview] = useKeyedState<string, "loading" | "ready" | "error">(previewUrl, () => "loading");
+
+  /** Fetch as a blob so the file downloads with a sensible name (the preview's cache makes it instant). */
   async function downloadImage() {
     setGenerating(true);
     try {
-      const url = `/api/report/collage?from=${from}&to=${to}`
-        + `&title=${encodeURIComponent(title)}${badges ? "&badges=1" : ""}`;
-      const res = await fetch(url);
+      const res = await fetch(imageUrl);
       if (!res.ok) return;
       const blob = await res.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `partite-${from}_${to}.png`;
+      a.download = `partite-${from}_${to}-${layout}-${format}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -72,8 +123,9 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
     }
   }
 
-  const hours = report ? Math.round(report.totalMinutes / 60) : 0;
+  const totalHours = summary ? Math.round(summary.totalMinutes / 60) : 0;
   const activePreset = presets.find(p => p.from === from && p.to === to)?.label;
+  const hasGames = !!summary?.games.length;
 
   return (
     <div className="space-y-6">
@@ -95,29 +147,45 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="field-label"
-              style={{ color: "var(--text-secondary)" }}>Dal</label>
+            <label className="field-label" style={{ color: "var(--text-secondary)" }}>Dal</label>
             <DateInput value={from} onChange={setFrom} className="w-full" />
           </div>
           <div>
-            <label className="field-label"
-              style={{ color: "var(--text-secondary)" }}>Al</label>
+            <label className="field-label" style={{ color: "var(--text-secondary)" }}>Al</label>
             <DateInput value={to} onChange={setTo} className="w-full" />
           </div>
           <div>
-            <label className="field-label"
-              style={{ color: "var(--text-secondary)" }}>Titolo</label>
+            <label className="field-label" style={{ color: "var(--text-secondary)" }}>Titolo</label>
             <input type="text" value={title} onChange={e => setTitle(e.target.value)}
-              className="w-full" maxLength={60} placeholder="Partite giocate" />
+              className="w-full" maxLength={60} placeholder={DEFAULT_TITLE} />
           </div>
         </div>
+      </div>
 
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={badges} onChange={e => setBadges(e.target.checked)} />
-          <span className="text-sm" style={{ color: "var(--text-secondary)" }}>
-            Mostra il numero di partite sulle copertine giocate più volte
-          </span>
-        </label>
+      <div className="card space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="space-y-1.5">
+            <span className="field-label" style={{ color: "var(--text-secondary)" }}>Impaginazione</span>
+            <Choice value={layout} options={LAYOUT_CHOICES} onChange={setLayout} />
+          </div>
+          <div className="space-y-1.5">
+            <span className="field-label" style={{ color: "var(--text-secondary)" }}>Formato</span>
+            <Choice value={format} options={FORMAT_CHOICES} onChange={setFormat} />
+          </div>
+          <div className="space-y-1.5">
+            <span className="field-label" style={{ color: "var(--text-secondary)" }}>Giochi</span>
+            <Choice value={limit} options={LIMIT_CHOICES} onChange={setLimit} />
+          </div>
+        </div>
+        <div className="space-y-2">
+          {layout !== "list" && (
+            <Check checked={badges} onChange={setBadges}>Numero di partite sulle copertine giocate più volte</Check>
+          )}
+          <Check checked={hours} onChange={setHours}>
+            Ore per gioco{layout === "list" ? "" : " (sulle copertine abbastanza grandi)"}
+          </Check>
+          <Check checked={news} onChange={setNews}>Segna i giochi nuovi (prima partita in assoluto nel periodo)</Check>
+        </div>
       </div>
 
       {/* summary + export */}
@@ -125,35 +193,39 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
         <div className="flex items-center gap-4 text-sm flex-wrap" style={{ color: "var(--text-secondary)" }}>
           {loading ? (
             <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Calcolo…</span>
-          ) : report ? (
+          ) : summary ? (
             <>
               <span className="flex items-center gap-1.5"><Dices size={14} />
-                <strong style={{ color: "var(--text-primary)" }}>{report.totalPlays}</strong> partite</span>
+                <strong style={{ color: "var(--text-primary)" }}>{summary.totalPlays}</strong> partite</span>
               <span className="flex items-center gap-1.5"><ImageIcon size={14} />
-                <strong style={{ color: "var(--text-primary)" }}>{report.totalGames}</strong> giochi</span>
-              {hours > 0 && (
+                <strong style={{ color: "var(--text-primary)" }}>{summary.totalGames}</strong> giochi</span>
+              {totalHours > 0 && (
                 <span className="flex items-center gap-1.5"><Clock size={14} />
-                  <strong style={{ color: "var(--text-primary)" }}>{hours}</strong> ore</span>
+                  <strong style={{ color: "var(--text-primary)" }}>{totalHours}</strong> ore</span>
+              )}
+              {summary.totalNew > 0 && (
+                <span className="flex items-center gap-1.5"><Sparkles size={14} />
+                  <strong style={{ color: "var(--text-primary)" }}>{summary.totalNew}</strong> nuovi</span>
               )}
             </>
           ) : null}
         </div>
 
         <button type="button" onClick={downloadImage}
-          disabled={generating || loading || !report?.games.length}
+          disabled={generating || loading || !hasGames}
           className="btn-primary text-sm flex items-center gap-2">
           {generating
             ? <><Loader2 size={14} className="animate-spin" /> Genero l&apos;immagine…</>
-            : <><Download size={14} /> Scarica collage</>}
+            : <><Download size={14} /> Scarica immagine</>}
         </button>
       </div>
 
-      {/* preview */}
+      {/* preview: the real image */}
       {loading ? (
         <div className="card flex items-center gap-2 text-sm" style={{ color: "var(--text-muted)" }}>
           <Loader2 size={15} className="animate-spin" /> Caricamento…
         </div>
-      ) : !report?.games.length ? (
+      ) : !hasGames ? (
         <div className="card text-center py-10">
           <Calendar size={22} className="mx-auto mb-2" style={{ color: "var(--text-muted)" }} />
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>
@@ -162,32 +234,25 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
         </div>
       ) : (
         <div className="card space-y-3">
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            Anteprima — nell&apos;immagine scaricata le copertine sono le stesse, distribuite in
-            colonne bilanciate, con titolo e statistiche in cima.
-          </p>
-          <div className="columns-3 sm:columns-4 lg:columns-6 gap-1.5">
-            {report.games.map(g => (
-              <div key={g.key} title={`${g.name} — ${g.plays}x`}
-                className="relative rounded overflow-hidden mb-1.5 break-inside-avoid"
-                style={{ backgroundColor: "var(--bg-elevated)" }}>
-                {g.thumbnail ? (
-                  <RemoteImage src={g.thumbnail} alt={g.name}
-                    className="w-full h-auto block" />
-                ) : (
-                  <div className="w-full flex items-center justify-center text-center px-1 py-6"
-                    style={{ color: "var(--text-muted)", fontSize: 9 }}>
-                    {g.name.slice(0, 20)}
-                  </div>
-                )}
-                {badges && g.plays > 1 && (
-                  <span className="absolute bottom-0 right-0 px-1 text-[10px] font-semibold rounded-tl"
-                    style={{ backgroundColor: "var(--accent-red)", color: "var(--text-primary)" }}>
-                    {g.plays}
-                  </span>
-                )}
+          {/* No key: while the next image renders the browser keeps the last one on
+              screen (dimmed) instead of collapsing the card. */}
+          <div className="relative flex justify-center" style={{ minHeight: preview === "ready" ? undefined : 240 }}>
+            <RemoteImage src={previewUrl} eager alt="Anteprima del report"
+              onLoad={() => setPreview("ready")} onError={() => setPreview("error")}
+              className={`rounded ${format === "story" ? "max-h-[75vh] w-auto" : "w-full h-auto"}`}
+              style={{ opacity: preview === "ready" ? 1 : 0.35, transition: "opacity 150ms" }} />
+            {preview === "loading" && (
+              <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm"
+                style={{ color: "var(--text-secondary)" }}>
+                <Loader2 size={16} className="animate-spin" /> Genero l&apos;anteprima…
               </div>
-            ))}
+            )}
+            {preview === "error" && (
+              <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm"
+                style={{ color: "var(--accent-red-light)" }}>
+                <AlertCircle size={16} /> Anteprima non riuscita: riprova o cambia impostazioni.
+              </div>
+            )}
           </div>
         </div>
       )}
