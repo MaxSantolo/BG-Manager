@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { eur, signedEur, num, dec } from "./format";
+import { eur, signedEur, num, dec } from "@/lib/format";
 
 interface Props {
   collection: {

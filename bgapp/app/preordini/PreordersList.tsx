@@ -8,14 +8,13 @@ import { useToast } from "@/components/Toast";
 import DateInput from "@/components/DateInput";
 import SourceSelect from "@/components/PreorderSourceSelect";
 import { dayInput, formatDayNum } from "@/lib/dates";
+import { eur } from "@/lib/format";
 
 interface Pre {
   id: number; name: string; thumbnail: string | null; cost: number | null;
   preorderSourceId: number | null; preorderPaid: boolean; preorderEta: string | null;
 }
 interface Source { id: number; name: string }
-
-const eur = (n: number) => `€${n.toFixed(2)}`;
 
 /** Prima i preordini con una consegna prevista (la più vicina in alto), poi gli altri. */
 function byEta(a: { eta: string | null; name: string }, b: { eta: string | null; name: string }) {

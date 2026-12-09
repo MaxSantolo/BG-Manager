@@ -9,6 +9,7 @@ import { useStatuses } from "@/components/StatusProvider";
 import { OUT_OF_COLLECTION } from "@/lib/status";
 import StatusBadge from "@/components/StatusBadge";
 import GameCard from "./GameCard";
+import { eur, dec } from "@/lib/format";
 
 interface GameSleeve {
   qty: number;
@@ -309,10 +310,10 @@ export default function CollectionTable({
                   </div>
                 </td>
                 <td className="text-right text-sm">
-                  {game.cost != null ? `€${game.cost.toFixed(2)}` : <span style={{ color: "var(--text-muted)" }}>—</span>}
+                  {game.cost != null ? eur(game.cost) : <span style={{ color: "var(--text-muted)" }}>—</span>}
                 </td>
                 <td className="text-right text-sm">
-                  {game.salePrice != null ? `€${game.salePrice.toFixed(2)}` : <span style={{ color: "var(--text-muted)" }}>—</span>}
+                  {game.salePrice != null ? eur(game.salePrice) : <span style={{ color: "var(--text-muted)" }}>—</span>}
                 </td>
                 <td className="text-sm" style={{ color: "var(--text-secondary)" }}>
                   {game.location?.name ?? <span style={{ color: "var(--text-muted)" }}>—</span>}
@@ -324,7 +325,7 @@ export default function CollectionTable({
                     : <span style={{ color: "var(--text-muted)" }}>—</span>}
                 </td>
                 <td className="text-sm" style={{ color: "var(--text-secondary)" }}>
-                  {game.bggRating ? game.bggRating.toFixed(1) : <span style={{ color: "var(--text-muted)" }}>—</span>}
+                  {game.bggRating ? dec(game.bggRating, 1) : <span style={{ color: "var(--text-muted)" }}>—</span>}
                 </td>
                 <td>
                   {game.bggId && (

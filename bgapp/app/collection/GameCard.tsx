@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
+import { eur, dec } from "@/lib/format";
 
 interface GameSleeve {
   qty: number;
@@ -73,14 +74,14 @@ export default function GameCard({
           <span className="px-2 py-0.5 rounded-md" style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}>{type}</span>
           <StatusBadge status={status} />
           {loans && loans.length > 0 && <span className="badge bg-amber-900 text-amber-200">In prestito</span>}
-          {cost != null && <span>Costo: €{cost.toFixed(2)}</span>}
-          {salePrice != null && <span>Vendita: €{salePrice.toFixed(2)}</span>}
+          {cost != null && <span>Costo: {eur(cost)}</span>}
+          {salePrice != null && <span>Vendita: {eur(salePrice)}</span>}
 {location && <span>Posizione: {location.name}</span>}
           {insert && <span>Inserto: {insert}</span>}
           {gameSleeves && gameSleeves.length > 0 && (
             <span>Bustine: {gameSleeves.map(gs => `${gs.sleeve.size}${gs.sleeve.label ? ` (${gs.sleeve.label})` : ""} ×${gs.qty}`).join(", ")}</span>
           )}
-          {bggRating && <span>Rating: {bggRating.toFixed(1)}</span>}
+          {bggRating && <span>Rating: {dec(bggRating, 1)}</span>}
         </div>
       </div>
     </div>

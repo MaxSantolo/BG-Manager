@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { eur, num } from "./format";
+import { eur, num } from "@/lib/format";
 
 interface Item { id: number; name: string; thumbnail: string | null; cost: number; plays: number; perPlay: number | null }
 

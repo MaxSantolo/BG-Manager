@@ -4,15 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { formatDayNum } from "@/lib/dates";
+import { eur, signedEur } from "@/lib/format";
 
 interface Sold {
   id: number; name: string; thumbnail: string | null; type: string;
   cost: number | null; salePrice: number | null; saleDate: string | null;
 }
-
-const eur = (n: number) => `€${n.toFixed(2)}`;
-/** Con segno davanti alla valuta: "+€5.00" / "−€10.72" (non "€-10.72"). */
-const signedEur = (n: number) => `${n >= 0 ? "+" : "−"}${eur(Math.abs(n))}`;
 
 export default function SoldList({ games }: { games: Sold[] }) {
   const [q, setQ] = useState("");

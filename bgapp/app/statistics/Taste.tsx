@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dec, num } from "./format";
+import { dec, num } from "@/lib/format";
 
 // Coppia validata (dataviz validate_palette, tema scuro su --bg-card): passa
 // fascia di luminosità, croma, daltonismo e contrasto. Le due serie si

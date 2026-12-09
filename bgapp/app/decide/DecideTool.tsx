@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Dice5, Users, Clock, Brain, Star, Loader2, RotateCcw, Info } from "lucide-react";
+import { dec } from "@/lib/format";
 
 interface Game {
   id: number;
@@ -231,8 +232,8 @@ export default function DecideTool() {
             <div className="flex items-center gap-3 mt-1 text-xs flex-wrap" style={{ color: "var(--text-secondary)" }}>
               <span className="flex items-center gap-1"><Users size={11} />{picked.minPlayers}–{picked.maxPlayers}</span>
               <span className="flex items-center gap-1"><Clock size={11} />{fmtTime(picked.playTime)}</span>
-              {picked.bggWeight && <span className="flex items-center gap-1"><Brain size={11} />{picked.bggWeight.toFixed(1)}</span>}
-              {picked.bggRating && <span className="flex items-center gap-1"><Star size={11} />{picked.bggRating.toFixed(1)}</span>}
+              {picked.bggWeight && <span className="flex items-center gap-1"><Brain size={11} />{dec(picked.bggWeight, 1)}</span>}
+              {picked.bggRating && <span className="flex items-center gap-1"><Star size={11} />{dec(picked.bggRating, 1)}</span>}
             </div>
           </div>
           <button type="button" onClick={pickRandom} className="btn-secondary text-sm flex items-center gap-1.5 flex-shrink-0">
@@ -269,8 +270,8 @@ export default function DecideTool() {
                 <div className="flex items-center gap-2.5 mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
                   <span className="flex items-center gap-0.5"><Users size={10} />{g.minPlayers ?? "?"}–{g.maxPlayers ?? "?"}</span>
                   <span className="flex items-center gap-0.5"><Clock size={10} />{fmtTime(g.playTime)}</span>
-                  {g.bggWeight != null && <span className="flex items-center gap-0.5"><Brain size={10} />{g.bggWeight.toFixed(1)}</span>}
-                  {g.bggRating != null && <span className="flex items-center gap-0.5"><Star size={10} />{g.bggRating.toFixed(1)}</span>}
+                  {g.bggWeight != null && <span className="flex items-center gap-0.5"><Brain size={10} />{dec(g.bggWeight, 1)}</span>}
+                  {g.bggRating != null && <span className="flex items-center gap-0.5"><Star size={10} />{dec(g.bggRating, 1)}</span>}
                 </div>
               </div>
             </Link>

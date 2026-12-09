@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import StatusBadge from "@/components/StatusBadge";
-import { eur, num } from "./format";
+import { eur, num } from "@/lib/format";
 
 interface YearData { year: string; purchased: number; undated: number; sold: number; cost: number; revenue: number }
 interface Coverage {

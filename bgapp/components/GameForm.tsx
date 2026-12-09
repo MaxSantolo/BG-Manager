@@ -17,6 +17,7 @@ import { GAME_TYPES, INSERT_OPTIONS } from "@/lib/types";
 import { WIN_MODES, asWinMode } from "@/lib/winner";
 import BaseGamePicker, { type BaseGame } from "@/components/BaseGamePicker";
 import SourceSelect, { type Source } from "@/components/PreorderSourceSelect";
+import { dec } from "@/lib/format";
 
 type Mode = "collection" | "wishlist";
 
@@ -399,8 +400,8 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
                 </p>
               )}
               <div className="flex flex-wrap gap-3 text-xs" style={{ color: "var(--text-secondary)" }}>
-                {bggRating && <span>★ {parseFloat(bggRating).toFixed(1)}</span>}
-                {bggWeight && <span>⚖ {parseFloat(bggWeight).toFixed(1)}</span>}
+                {bggRating && <span>★ {dec(parseFloat(bggRating), 1)}</span>}
+                {bggWeight && <span>⚖ {dec(parseFloat(bggWeight), 1)}</span>}
                 {minPlayers && maxPlayers && <span>👥 {minPlayers}–{maxPlayers}</span>}
                 {playTime && <span>⏱ {playTime}'</span>}
               </div>

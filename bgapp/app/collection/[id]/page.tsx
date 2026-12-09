@@ -11,6 +11,7 @@ import StatusBadge from "@/components/StatusBadge";
 import { parsePlayers } from "@/lib/playPlayers";
 import CardsPanel from "@/components/CardsPanel";
 import { parseCardSets } from "@/lib/cardSizes";
+import { eur, dec } from "@/lib/format";
 
 export default async function GameDetailPage({
   params,
@@ -136,11 +137,11 @@ export default async function GameDetailPage({
             {game.bggRating && (
               <span className="flex items-center gap-1">
                 <Star size={13} fill="var(--accent-red-light)" stroke="none" />
-                {game.bggRating.toFixed(1)} / 10
+                {dec(game.bggRating, 1)} / 10
               </span>
             )}
             {game.bggWeight && (
-              <span>Complessità: {game.bggWeight.toFixed(1)} / 5</span>
+              <span>Complessità: {dec(game.bggWeight, 1)} / 5</span>
             )}
             {game.minPlayers && game.maxPlayers && (
               <span>{game.minPlayers}–{game.maxPlayers} giocatori</span>
@@ -149,9 +150,9 @@ export default async function GameDetailPage({
           </div>
           {game.cost != null && (
             <div className="flex gap-4 text-sm" style={{ color: "var(--text-secondary)" }}>
-              <span>Acquisto: <strong style={{ color: "var(--text-primary)" }}>€{game.cost.toFixed(2)}</strong></span>
+              <span>Acquisto: <strong style={{ color: "var(--text-primary)" }}>{eur(game.cost)}</strong></span>
               {game.salePrice != null && (
-                <span>Vendita: <strong style={{ color: "var(--text-primary)" }}>€{game.salePrice.toFixed(2)}</strong></span>
+                <span>Vendita: <strong style={{ color: "var(--text-primary)" }}>{eur(game.salePrice)}</strong></span>
               )}
             </div>
           )}

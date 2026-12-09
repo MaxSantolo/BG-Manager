@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Dice5, RefreshCw, X, ExternalLink, Star, Users, Clock } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
+import { dec } from "@/lib/format";
 
 interface Game {
   id: number;
@@ -177,7 +178,7 @@ export default function RandomPicker() {
                         {game.bggRating && (
                           <span className="flex items-center gap-1">
                             <Star size={12} fill="var(--accent-red-light)" stroke="none" />
-                            {game.bggRating.toFixed(1)}
+                            {dec(game.bggRating, 1)}
                           </span>
                         )}
                         {game.minPlayers && game.maxPlayers && (
@@ -193,7 +194,7 @@ export default function RandomPicker() {
                           </span>
                         )}
                         {game.bggWeight && (
-                          <span>⚖ {game.bggWeight.toFixed(1)}/5</span>
+                          <span>⚖ {dec(game.bggWeight, 1)}/5</span>
                         )}
                       </div>
                     </div>

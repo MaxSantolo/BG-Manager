@@ -10,6 +10,7 @@ import { findNeverPlayed } from "@/lib/neverPlayed";
 import { playsByDay } from "@/lib/playCalendar";
 import { parsePlayers } from "@/lib/playPlayers";
 import { APP_TZ, dayInput, formatDay, formatDayNum, todayInput } from "@/lib/dates";
+import { eur, eurRound, dec } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,6 @@ const IN_COLLECTION = { status: { notIn: OUT_OF_COLLECTION } };
 const DAY = 86_400_000;
 /** Giorni da `from` a `to`, entrambi "AAAA-MM-GG" (giorni di calendario, UTC). */
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
-const eur = (n: number) => `€${n.toFixed(2)}`;
 const giorni = (n: number) => (n === 1 ? "1 giorno" : `${n} giorni`);
 
 function playedLabel(day: string, today: string) {
@@ -150,7 +150,7 @@ export default async function Home() {
         </Link>
         <Link href="/statistics" className="card text-center space-y-1" style={{ textDecoration: "none" }}>
           <BarChart3 size={22} className="mx-auto" style={{ color: "var(--text-muted)" }} />
-          <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>€{totalInvested.toFixed(0)}</p>
+          <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{eurRound(totalInvested)}</p>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Investito</p>
         </Link>
         <Link href="/prestiti" className="card text-center space-y-1" style={{ textDecoration: "none" }}>
@@ -207,7 +207,7 @@ export default async function Home() {
                     </span>
                   )}
                   {pick.playTime != null && <span className="inline-flex items-center gap-1"><Clock size={12} />{pick.playTime} min</span>}
-                  {pick.bggWeight != null && pick.bggWeight > 0 && <span>peso {pick.bggWeight.toFixed(1)}</span>}
+                  {pick.bggWeight != null && pick.bggWeight > 0 && <span>peso {dec(pick.bggWeight, 1)}</span>}
                 </div>
                 {pick.location && (
                   <p className="text-xs inline-flex items-center gap-1" style={{ color: "var(--text-muted)" }}>
