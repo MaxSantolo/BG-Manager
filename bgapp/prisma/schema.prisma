@@ -14,6 +14,10 @@ model Game {
   bggId         Int?
   /// BGG's collection-entry id; the handle needed to write status back.
   bggCollId     Int?
+  /// Set in the same write as a change BGG must receive (status, existence);
+  /// cleared only when BGG confirms. While set, the sync pushes it and never
+  /// overwrites the status from BGG. See lib/bggOutbox.
+  bggPendingAt  DateTime?
   name          String
   type          String    @default("Base")
   cost          Float?
@@ -155,12 +159,17 @@ model Play {
   location   String?
   notes      String?
   incomplete Boolean  @default(false)
+  /// Set with a local create/edit BGG must receive; cleared when BGG confirms.
+  /// While set, the sync pushes the play and never overwrites it from BGG.
+  bggPendingAt DateTime?
   gameName   String
   bggGameId  Int?
   gameId     Int?
   game       Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
   players    String?
   createdAt  DateTime @default(now())
+  /// Last local write: the sync never applies a BGG snapshot taken before it.
+  updatedAt  DateTime @default(now()) @updatedAt
 
   @@index([date])
   @@index([gameId])

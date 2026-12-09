@@ -43,15 +43,23 @@ export class BggNotConfiguredError extends BggWriteError {}
 /** Thrown when the BGG round-trip runs past its budget — the local write already stands. */
 export class BggTimeoutError extends BggWriteError {}
 
+/** The stored collection id no longer exists on BGG (deleted there, or relinked). */
+export class BggItemGoneError extends BggWriteError {}
+
+/** The `bgg` field the routes return about the push that followed a local write. */
+export type BggPush = { pushed: boolean; pending?: boolean; error?: string };
+
 /**
- * Normalises a failed BGG push into the `bgg` field the routes return. The local
- * write already committed, so a timeout is "pending" (sync will reconcile) and a
- * missing-credentials case is NOT an error — it's simply a local-only save.
+ * Normalises a failed BGG push into that field. The local write already
+ * committed and the row stays in the outbox (lib/bggOutbox), so no failure is
+ * a loss: a timeout is just "pending", missing credentials is a local-only
+ * save, anything else is reported along with the retry that will follow.
  */
-export function bggPushResult(err: unknown): { pushed: false; pending?: boolean; error?: string } {
+export function bggPushResult(err: unknown): BggPush {
   if (err instanceof BggTimeoutError) return { pushed: false, pending: true };
   if (err instanceof BggNotConfiguredError) return { pushed: false };
-  return { pushed: false, error: err instanceof BggWriteError ? err.message : "Errore BGG" };
+  const msg = err instanceof BggWriteError ? err.message : "Errore BGG";
+  return { pushed: false, pending: true, error: `${msg.replace(/[\s.]+$/, "")}. Riprovo alla prossima sincronizzazione.` };
 }
 
 /**
@@ -237,6 +245,7 @@ export async function statusMapsToBgg(status: string): Promise<boolean> {
 async function collectionItem(cookie: string, collId: number): Promise<Record<string, unknown>> {
   const res = await fetch(COLLECTION_ITEM_URL(collId), { cache: "no-store", headers: { Cookie: cookie } });
   const text = await readBgg(res);
+  if (res.status === 404) throw new BggItemGoneError("La voce non esiste più su BGG.");
   if (!res.ok) throw new BggWriteError(`BGG ha risposto ${res.status} leggendo la collezione`);
 
   try {
@@ -341,9 +350,9 @@ export async function ensureCollectionItemOnBgg(bggId: number, status: string): 
     return lookup.collId;
   }
   // Couldn't confirm it's absent — refuse to create, or we'd risk a duplicate.
-  // The game is already saved locally; the next sync reconciles the BGG side.
+  // The game is already saved locally and stays pending (lib/bggOutbox).
   if (lookup.state === "unknown")
-    throw new BggWriteError("Impossibile verificare la collezione BGG; riprovo alla prossima sincronizzazione.");
+    throw new BggWriteError("Impossibile verificare la collezione BGG.");
 
   const res = await fetch(COLLECTION_ITEM_BASE, {
     method: "POST",
@@ -459,37 +468,4 @@ export async function bggWriteHealth(cookie: string): Promise<BggWriteProblem> {
   if (other.length)
     return `Scritture BGG non verificabili (${other.map(o => `${o.name}: ${(o.outcome as { other: string }).other}`).join("; ")}).`;
   return null;
-}
-
-/**
- * Porta su BGG lo stato locale di un gioco appena cambiato. BGG è autorevole
- * sullo stato: senza questa spinta la sincronizzazione successiva annullerebbe
- * la modifica. Se il gioco non è mai arrivato su BGG lo crea lì (e salva il
- * bggCollId); altrimenti aggiorna i flag solo se lo stato è davvero cambiato.
- * Un errore BGG non fa fallire il salvataggio locale: la sync riconcilia.
- * Estratta dal PUT di /api/games/[id] per riusarla tale e quale altrove.
- */
-export async function syncGameStatusToBgg(
-  game: { id: number; bggId: number | null; bggCollId: number | null; status: string },
-  beforeStatus: string,
-): Promise<{ pushed: boolean; pending?: boolean; error?: string }> {
-  let bgg: { pushed: boolean; pending?: boolean; error?: string } = { pushed: false };
-  if (!game.bggId || !(await statusMapsToBgg(game.status))) return bgg;
-  try {
-    if (!game.bggCollId) {
-      // Never made it to BGG (added before this existed, or the push failed).
-      const collId = await withBggTimeout(ensureCollectionItemOnBgg(game.bggId, game.status));
-      if (collId) {
-        await prisma.game.update({ where: { id: game.id }, data: { bggCollId: collId } });
-        bgg = { pushed: true };
-      }
-    } else if (beforeStatus !== game.status) {
-      await withBggTimeout(updateCollectionStatusOnBgg(game.bggCollId, game.status));
-      bgg = { pushed: true };
-    }
-  } catch (err) {
-    // Local update already committed; a slow BGG push is reconciled by sync.
-    bgg = bggPushResult(err);
-  }
-  return bgg;
 }

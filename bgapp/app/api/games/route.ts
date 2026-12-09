@@ -6,7 +6,7 @@ import { expansionOfFromBody, checkExpansionOf, EXPANSION_TYPE } from "@/lib/exp
 import { preorderFromBody } from "@/lib/preorderFields";
 import { parseDayInput } from "@/lib/dates";
 import { findBggConflict, isUniqueViolation } from "@/lib/dupCheck";
-import { ensureCollectionItemOnBgg, withBggTimeout, bggPushResult } from "@/lib/bggWrite";
+import { pushGame } from "@/lib/bggOutbox";
 
 export const maxDuration = 60;
 
@@ -139,6 +139,9 @@ export async function POST(request: NextRequest) {
         yearPublished: bggData?.yearPublished ?? (body.yearPublished != null ? parseInt(body.yearPublished) : null),
         notes:        body.notes           || null,
         bggEnrichedAt: bggData ? new Date() : null,
+        // In the BGG collection too: queued here, delivered by pushGame below
+        // or, failing that, by the next sync (lib/bggOutbox).
+        bggPendingAt: body.bggId ? new Date() : null,
       },
     });
 
@@ -156,28 +159,13 @@ export async function POST(request: NextRequest) {
     throw err;
   }
 
-  // Restituisci anche le bustine associate
+  const bgg = game.bggPendingAt ? await pushGame(game.id) : { pushed: false };
+
+  // Read after the push, so the reply carries the collection id BGG gave.
   const gameWithSleeves = await prisma.game.findUnique({
     where: { id: game.id },
     include: { gameSleeves: { include: { sleeve: true } } },
   });
-
-  // Put it in the BGG collection too, and keep the id we get back so later
-  // status changes can be pushed without another lookup.
-  let bgg: { pushed: boolean; pending?: boolean; error?: string } = { pushed: false };
-  if (game.bggId) {
-    try {
-      const collId = await withBggTimeout(ensureCollectionItemOnBgg(game.bggId, game.status));
-      if (collId) {
-        await prisma.game.update({ where: { id: game.id }, data: { bggCollId: collId } });
-        if (gameWithSleeves) gameWithSleeves.bggCollId = collId;   // keep the reply current
-        bgg = { pushed: true };
-      }
-    } catch (err) {
-      // Game is already saved locally; a slow BGG push is reconciled by sync.
-      bgg = bggPushResult(err);
-    }
-  }
 
   return NextResponse.json({ ...gameWithSleeves, bgg }, { status: 201 });
 }

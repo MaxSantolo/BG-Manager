@@ -3,11 +3,19 @@ import { prisma } from "@/lib/prisma";
 import { BggSyncError, bggSession, syncCollection, syncPlays } from "@/lib/bggSync";
 import { rebuildPlaces, rebuildPlayers } from "@/lib/registry";
 import { bggWriteHealth, type BggWriteProblem } from "@/lib/bggWrite";
+import { PushBudget, countPending } from "@/lib/bggOutbox";
 
 export const maxDuration = 60;
 
 /** Don't hit BGG again if we already synced this recently (manual sync can force). */
 const COOLDOWN_MINUTES = 10;
+
+/**
+ * Time the outbox may take for its pushes, shared by games and plays: the
+ * downloads and the reconcile have to fit in maxDuration too. What doesn't
+ * fit stays pending for the next sync.
+ */
+const PUSH_BUDGET_MS = 20_000;
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
@@ -52,8 +60,17 @@ export async function POST(req: NextRequest) {
         writeProblem = "Login BGG non riuscito: scritture su BGG non disponibili al momento.";
       }
     }
-    const collection = await syncCollection(username, cookie);
-    const plays      = await syncPlays(username, cookie);
+    // Pending local changes go to BGG only when writes are known to work;
+    // otherwise they wait, and the reconcile still leaves them alone.
+    const push = cookie && !writeProblem ? PushBudget.of(PUSH_BUDGET_MS) : undefined;
+    const collection = await syncCollection(username, cookie, push);
+    const plays      = await syncPlays(username, cookie, push);
+
+    const pending = await countPending();
+    if (pending > 0) {
+      const waiting = `${pending === 1 ? "1 modifica" : `${pending} modifiche`} in attesa di BGG: riprovo alla prossima sincronizzazione.`;
+      writeProblem = writeProblem ? `${writeProblem} ${waiting}` : waiting;
+    }
 
     // Keep the pickers current with whatever the sync just pulled in, but only
     // when something actually changed — a no-op sync shouldn't pay for this.

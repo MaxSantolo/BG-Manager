@@ -6,11 +6,8 @@ import { asWinMode } from "@/lib/winner";
 import { preorderFromBody } from "@/lib/preorderFields";
 import { parseDayInput } from "@/lib/dates";
 import { expansionOfFromBody, checkExpansionOf } from "@/lib/expansion";
-import {
-  clearCollectionStatusOnBgg,
-  BggWriteError,
-  syncGameStatusToBgg,
-} from "@/lib/bggWrite";
+import { clearCollectionStatusOnBgg, BggWriteError } from "@/lib/bggWrite";
+import { pushGame } from "@/lib/bggOutbox";
 
 export const maxDuration = 60;
 
@@ -110,6 +107,12 @@ export async function PUT(
   const pre = preorderFromBody(body);
   if ("error" in pre) return NextResponse.json({ error: pre.error }, { status: 400 });
 
+  // BGG is authoritative for status: a change it has to receive is queued in
+  // the same write (lib/bggOutbox), or the next sync would undo it. Also queued:
+  // a new BGG link, and a game that never got its BGG entry.
+  const statusChanged = resolvedStatus !== undefined && resolvedStatus !== before?.status;
+  const queueForBgg = newBggId != null && (relinked || statusChanged || !before?.bggCollId);
+
   // Re-linking to a bggId already owned by another game (or on the wishlist)
   // would violate one-row-per-BGG-id — reject before writing.
   if (relinked && newBggId != null) {
@@ -146,6 +149,7 @@ export async function PUT(
         expansionOfId,
         ...pre.data,
         ...(relinked ? { bggCollId: null } : {}),
+        ...(queueForBgg ? { bggPendingAt: new Date() } : {}),
         insert:       body.insert,
         purchaseDate,
         // Data di vendita solo sui venduti (stato finale, dopo la regola del
@@ -179,17 +183,14 @@ export async function PUT(
     throw err;
   }
 
-  // Restituisci anche le bustine associate
+  // Also retries a change still pending from an earlier save.
+  const bgg = game.bggPendingAt ? await pushGame(game.id) : { pushed: false };
+
+  // Restituisci anche le bustine associate (lette dopo la spinta: bggCollId aggiornato)
   const gameWithSleeves = await prisma.game.findUnique({
     where: { id: game.id },
     include: { gameSleeves: { include: { sleeve: true } } },
   });
-
-  // BGG is authoritative for status, so a local change has to reach it —
-  // otherwise the next sync would simply undo what was just saved here.
-  // Senza "before" non si sa se lo stato è cambiato: trattalo come invariato,
-  // esattamente come faceva il vecchio `before && before.status !== ...`.
-  const bgg = await syncGameStatusToBgg(game, before?.status ?? game.status);
 
   return NextResponse.json({ ...gameWithSleeves, bgg });
 }

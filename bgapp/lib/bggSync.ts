@@ -3,6 +3,8 @@ import { bggLogin } from "@/lib/bggAuth";
 import { bggHeaders, decodeXmlEntities } from "@/lib/bgg";
 import { isUniqueViolation } from "@/lib/dupCheck";
 import { classifyFlags, wishlistPriority, isWishlistStatus, parseStatusConfig, type StatusDef } from "@/lib/status";
+import { parsePlaysXml, bggPlayIdentity, localPlayIdentity, type BggPlay } from "@/lib/bggPlays";
+import { pushPendingGames, pushPendingPlays, type PushBudget } from "@/lib/bggOutbox";
 
 /**
  * Reads are authenticated with the BGG API key. The session cookie is only
@@ -138,7 +140,13 @@ async function fetchCollectionXml(url: string, cookie?: string): Promise<string>
   throw new BggSyncError("BGG ha continuato a rispondere 202 dopo vari tentativi.", 504);
 }
 
-export async function syncCollection(username: string, cookie?: string): Promise<CollectionSyncResult> {
+/**
+ * Order matters: download BGG (the snapshot), push what is pending here
+ * (`push`, given only when BGG writes work), then reconcile. A row pending or
+ * written after the download, the pushes included, is newer than the snapshot
+ * and is left alone: applying BGG's stale copy is how local changes got undone.
+ */
+export async function syncCollection(username: string, cookie?: string, push?: PushBudget): Promise<CollectionSyncResult> {
   const base = `https://boardgamegeek.com/xmlapi2/collection?username=${encodeURIComponent(username)}&stats=1`;
 
   // The user-configurable status↔BGG mapping drives how items are classified.
@@ -147,6 +155,7 @@ export async function syncCollection(username: string, cookie?: string): Promise
 
   // No status filter: BGG ANDs them, so we pull the whole collection and keep
   // the items whose flags map to a status (own / prevowned / fortrade).
+  const snapshotAt = new Date();
   const xml = await fetchCollectionXml(base, cookie);
 
   // The unfiltered response tags every item subtype="boardgame", so expansions
@@ -166,11 +175,13 @@ export async function syncCollection(username: string, cookie?: string): Promise
   const bggGames  = parsed.filter(g => g.status !== null);
   const wishlist  = parsed.filter(g => g.wishlistPriority !== null);
 
+  if (push) await pushPendingGames(push);
+
   // Load existing games by bggId so we can fill in missing fields without overwriting
   const existing = await prisma.game.findMany({
     where: { bggId: { in: bggGames.map(g => g.bggId) } },
     select: {
-      id: true, bggId: true, status: true, bggCollId: true,
+      id: true, bggId: true, status: true, bggCollId: true, bggPendingAt: true, updatedAt: true,
       thumbnail: true, image: true, bggRating: true,
       minPlayers: true, maxPlayers: true, playTime: true, yearPublished: true,
     },
@@ -181,6 +192,8 @@ export async function syncCollection(username: string, cookie?: string): Promise
   for (const g of bggGames) {
     const local = existingByBgg.get(g.bggId);
     if (local) {
+      // Newer here than the snapshot: BGG's copy of this row is stale.
+      if (local.bggPendingAt || local.updatedAt > snapshotAt) continue;
       // Status is authoritative on BGG; everything else only fills local gaps,
       // so name/type/cost/sleeves/etc. are never overwritten.
       const patch: Record<string, unknown> = {};
@@ -283,66 +296,16 @@ async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number
 
 // ── Plays ─────────────────────────────────────────────────────────────────────
 
-interface BggPlay {
-  bggPlayId: number;
-  date: string;
-  quantity: number;
-  duration: number | null;
-  location: string | null;
-  notes: string | null;
-  incomplete: boolean;
-  gameName: string;
-  bggGameId: number | null;
-  players: { name: string; username: string; score: string; win: boolean; color: string; team: string }[];
+export interface PlaysSyncResult {
+  imported: number;
+  unchanged: number;
+  /** Left alone: newer here than the BGG snapshot (see syncCollection). */
+  held: number;
+  total: number;
 }
 
-function parsePlaysXml(xml: string): { total: number; plays: BggPlay[] } {
-  const totalMatch = xml.match(/\btotal="(\d+)"/);
-  const total = totalMatch ? parseInt(totalMatch[1]) : 0;
-  const plays: BggPlay[] = [];
-
-  const playRegex = /<play\s((?:[^>"]|"[^"]*")*?)>([\s\S]*?)<\/play>/g;
-  let m: RegExpExecArray | null;
-
-  while ((m = playRegex.exec(xml)) !== null) {
-    const attrs = m[1], body = m[2];
-    const id = parseInt(attrs.match(/\bid="(\d+)"/)?.[1] ?? "0");
-    if (!id) continue;
-
-    const itemMatch = body.match(/<item\s[^>]*\bname="([^"]+)"[^>]*\bobjectid="(\d+)"/);
-    const gameName  = itemMatch ? decodeXmlEntities(itemMatch[1]) : "";
-    const bggGameId = itemMatch ? parseInt(itemMatch[2]) || null : null;
-    const notes     = body.match(/<comments>([\s\S]*?)<\/comments>/)?.[1]?.trim() || null;
-
-    const players: BggPlay["players"] = [];
-    const playerRegex = /<player\s((?:[^>"]|"[^"]*")*?)(?:\/>|>)/g;
-    let pm: RegExpExecArray | null;
-    while ((pm = playerRegex.exec(body)) !== null) {
-      const pa = pm[1];
-      const name = pa.match(/\bname="([^"]*)"/)?.[1] ?? "";
-      if (name) players.push({
-        name, username: pa.match(/\busername="([^"]*)"/)?.[1] ?? "",
-        score: pa.match(/\bscore="([^"]*)"/)?.[1] ?? "",
-        win: /\bwin="1"/.test(pa), color: pa.match(/\bcolor="([^"]*)"/)?.[1] ?? "",
-        team: pa.match(/\bteam="([^"]*)"/)?.[1] ?? "",
-      });
-    }
-
-    plays.push({
-      bggPlayId: id, date: attrs.match(/\bdate="([^"]+)"/)?.[1] ?? "",
-      quantity: parseInt(attrs.match(/\bquantity="(\d+)"/)?.[1] ?? "1") || 1,
-      duration: parseInt(attrs.match(/\blength="(\d+)"/)?.[1] ?? "0") || null,
-      location: attrs.match(/\blocation="([^"]*)"/)?.[1] || null,
-      incomplete: /\bincomplete="1"/.test(attrs),
-      gameName, bggGameId, notes, players,
-    });
-  }
-  return { total, plays };
-}
-
-export interface PlaysSyncResult { imported: number; unchanged: number; total: number }
-
-export async function syncPlays(username: string, cookie?: string): Promise<PlaysSyncResult> {
+/** Same order and rule as syncCollection: snapshot, push, reconcile what the snapshot is newer for. */
+export async function syncPlays(username: string, cookie?: string, push?: PushBudget): Promise<PlaysSyncResult> {
   async function fetchPage(page: number): Promise<{ total: number; plays: BggPlay[] }> {
     const url = `https://boardgamegeek.com/xmlapi2/plays?username=${encodeURIComponent(username)}&page=${page}`;
     for (let attempt = 0; attempt < 8; attempt++) {
@@ -354,6 +317,7 @@ export async function syncPlays(username: string, cookie?: string): Promise<Play
     throw new BggSyncError("BGG ha continuato a rispondere 202 dopo vari tentativi.", 504);
   }
 
+  const snapshotAt = new Date();
   const allPlays: BggPlay[] = [];
   let page = 1, total = Infinity;
 
@@ -365,6 +329,8 @@ export async function syncPlays(username: string, cookie?: string): Promise<Play
     page++;
   }
 
+  if (push) await pushPendingPlays(push);
+
   const games = await prisma.game.findMany({ select: { id: true, bggId: true } });
   const gamesByBggId = new Map(games.filter(g => g.bggId).map(g => [g.bggId!, g.id]));
 
@@ -375,13 +341,44 @@ export async function syncPlays(username: string, cookie?: string): Promise<Play
     select: {
       bggPlayId: true, date: true, quantity: true, incomplete: true, gameName: true,
       bggGameId: true, gameId: true, duration: true, location: true, notes: true, players: true,
+      bggPendingAt: true, updatedAt: true,
     },
   });
   const storedByPlayId = new Map(stored.map(p => [p.bggPlayId!, p]));
 
-  let imported = 0, unchanged = 0;
+  // Pending plays BGG may hold without our knowing the id (a create that timed
+  // out after BGG had saved it, and no push since): the BGG play is adopted by
+  // that row instead of being imported as a second copy.
+  const unlinked = await prisma.play.findMany({
+    where:  { bggPlayId: null, bggPendingAt: { not: null }, bggGameId: { not: null } },
+    select: { id: true, bggGameId: true, date: true, quantity: true, players: true },
+  });
+  const unlinkedByIdentity = new Map<string, number[]>();
+  for (const u of unlinked) {
+    const key = localPlayIdentity(u);
+    unlinkedByIdentity.set(key, [...(unlinkedByIdentity.get(key) ?? []), u.id]);
+  }
+
+  let imported = 0, unchanged = 0, held = 0;
   for (const play of allPlays) {
     if (!play.bggPlayId || !play.date) continue;
+
+    const local = storedByPlayId.get(play.bggPlayId);
+    // Newer here than the snapshot: BGG's copy of this row is stale.
+    if (local && (local.bggPendingAt || local.updatedAt > snapshotAt)) { held++; continue; }
+    if (!local) {
+      const twin = unlinkedByIdentity.get(bggPlayIdentity(play))?.shift();
+      if (twin) {
+        // Local data stays (it's still pending): the next push sends it as an edit.
+        try {
+          await prisma.play.update({ where: { id: twin }, data: { bggPlayId: play.bggPlayId } });
+        } catch (err) {
+          if (!isUniqueViolation(err)) throw err;   // a concurrent push linked it already
+        }
+        held++;
+        continue;
+      }
+    }
     const gameId = play.bggGameId ? (gamesByBggId.get(play.bggGameId) ?? null) : null;
 
     // Authoritative from BGG (always overwrite)
@@ -406,7 +403,6 @@ export async function syncPlays(username: string, cookie?: string): Promise<Play
     // difference when BGG actually sent one, mirroring the update semantics.
     // Dates are compared as calendar days: a BGG play date has no time part,
     // and TIMESTAMP columns round-trip shifted by the server's UTC offset.
-    const local = storedByPlayId.get(play.bggPlayId);
     if (
       local &&
       local.date.toISOString().slice(0, 10) === play.date.slice(0, 10) &&
@@ -444,5 +440,5 @@ export async function syncPlays(username: string, cookie?: string): Promise<Play
   // exists. Deletions flow only app→BGG (the play DELETE route removes it there
   // first). Edits and brand-new plays still flow BGG→app above, so a play logged
   // or corrected directly on BGG is picked up; only deletions don't propagate back.
-  return { imported, unchanged, total: allPlays.length };
+  return { imported, unchanged, held, total: allPlays.length };
 }

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { savePlayToBgg, withBggTimeout, bggPushResult } from "@/lib/bggWrite";
-import { toBggDate, toBggPlayers } from "@/lib/playPayload";
+import { pushPlay } from "@/lib/bggOutbox";
 import { registerPlace } from "@/lib/registry";
 import { noWinnersIfIncomplete } from "@/lib/winner";
 
@@ -48,31 +47,19 @@ export async function POST(req: NextRequest) {
       bggGameId:  bggGameId ?? null,
       gameId:     gameId ?? null,
       players:    players?.length ? JSON.stringify(players) : null,
+      // Queued for BGG in the same write (lib/bggOutbox): delivered below or,
+      // failing that, by the next sync, which never overwrites it meanwhile.
+      bggPendingAt: bggGameId && !bggPlayId ? new Date() : null,
     },
   });
 
   // A location typed here becomes a reusable place next time.
   await registerPlace(location);
 
-  // Push to BGG and adopt the id it assigns, so the next sync recognises this
-  // play as already-known instead of importing a duplicate.
-  if (!bggGameId || bggPlayId) return NextResponse.json({ ...play, bgg: { pushed: false } }, { status: 201 });
+  if (!play.bggPendingAt) return NextResponse.json({ ...play, bgg: { pushed: false } }, { status: 201 });
 
-  try {
-    const newBggPlayId = await withBggTimeout(savePlayToBgg({
-      bggGameId,
-      date: toBggDate(date),
-      quantity, duration, location, notes, incomplete,
-      players: toBggPlayers(players),
-    }));
-    const updated = await prisma.play.update({
-      where: { id: play.id },
-      data:  { bggPlayId: newBggPlayId },
-    });
-    return NextResponse.json({ ...updated, bgg: { pushed: true } }, { status: 201 });
-  } catch (err) {
-    // The play is already saved locally; a slow/failed BGG push is reconciled
-    // by the next sync, so this never blocks the user.
-    return NextResponse.json({ ...play, bgg: bggPushResult(err) }, { status: 201 });
-  }
+  // The play is saved whatever BGG answers; the reply carries the id BGG gave.
+  const bgg = await pushPlay(play.id);
+  const current = await prisma.play.findUnique({ where: { id: play.id } });
+  return NextResponse.json({ ...(current ?? play), bgg }, { status: 201 });
 }

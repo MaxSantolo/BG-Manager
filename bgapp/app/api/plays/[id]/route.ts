@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { savePlayToBgg, deletePlayFromBgg, withBggTimeout, BggWriteError, BggTimeoutError, bggPushResult } from "@/lib/bggWrite";
-import { toBggDate, toBggPlayers } from "@/lib/playPayload";
+import { deletePlayFromBgg, withBggTimeout, BggWriteError, BggTimeoutError } from "@/lib/bggWrite";
+import { pushPlay } from "@/lib/bggOutbox";
 import { registerPlace } from "@/lib/registry";
 import { noWinnersIfIncomplete } from "@/lib/winner";
 
@@ -14,8 +14,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const incomplete = body.incomplete === true;
   const players = noWinnersIfIncomplete(body.players, incomplete);
 
-  if (!(await prisma.play.findUnique({ where: { id: parseInt(id) }, select: { id: true } })))
-    return NextResponse.json({ error: "Partita non trovata" }, { status: 404 });
+  const existing = await prisma.play.findUnique({ where: { id: parseInt(id) }, select: { bggGameId: true } });
+  if (!existing) return NextResponse.json({ error: "Partita non trovata" }, { status: 404 });
 
   const play = await prisma.play.update({
     where: { id: parseInt(id) },
@@ -28,27 +28,19 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       incomplete,
       gameName,
       players:    players?.length ? JSON.stringify(players) : null,
+      // Queued for BGG in the same write (lib/bggOutbox). A play that never
+      // reached BGG is created there by the same push.
+      ...(existing.bggGameId ? { bggPendingAt: new Date() } : {}),
     },
   });
 
   await registerPlace(location);
 
-  // Only plays that exist on BGG can be edited there.
-  if (!play.bggPlayId || !play.bggGameId)
-    return NextResponse.json({ ...play, bgg: { pushed: false } });
+  if (!play.bggPendingAt) return NextResponse.json({ ...play, bgg: { pushed: false } });
 
-  try {
-    await withBggTimeout(savePlayToBgg({
-      bggGameId: play.bggGameId,
-      bggPlayId: play.bggPlayId,
-      date: toBggDate(date),
-      quantity, duration, location, notes, incomplete,
-      players: toBggPlayers(players),
-    }));
-    return NextResponse.json({ ...play, bgg: { pushed: true } });
-  } catch (err) {
-    return NextResponse.json({ ...play, bgg: bggPushResult(err) });
-  }
+  const bgg = await pushPlay(play.id);
+  const current = await prisma.play.findUnique({ where: { id: play.id } });
+  return NextResponse.json({ ...(current ?? play), bgg });
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

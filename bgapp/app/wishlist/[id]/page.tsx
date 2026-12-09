@@ -7,6 +7,10 @@ import { ChevronLeft, ShoppingCart } from "lucide-react";
 import GameForm from "@/components/GameForm";
 import { parseStatusConfig } from "@/lib/status";
 import { isUniqueViolation } from "@/lib/dupCheck";
+import { pushGame } from "@/lib/bggOutbox";
+
+// The "Acquistato!" server action pushes to BGG (lib/bggOutbox): same budget as the API routes.
+export const maxDuration = 60;
 
 export default async function WishlistDetailPage({
   params,
@@ -68,6 +72,8 @@ export default async function WishlistDetailPage({
           playTime:      game!.playTime,
           yearPublished: game!.yearPublished,
           notes:         game!.notes,
+          // Now owned: BGG must hear it (lib/bggOutbox).
+          bggPendingAt:  game!.bggId ? new Date() : null,
         },
       });
     } catch (err) {
@@ -85,6 +91,8 @@ export default async function WishlistDetailPage({
     }
 
     await prisma.wishlistGame.delete({ where: { id: game!.id } });
+    // Outcome not shown (we redirect): a failure stays pending for the next sync.
+    if (newGame.bggPendingAt) await pushGame(newGame.id);
     revalidatePath("/wishlist");
     revalidatePath("/collection");
     redirect(`/collection/${newGame.id}`);
