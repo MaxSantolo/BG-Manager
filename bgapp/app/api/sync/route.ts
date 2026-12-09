@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { BggSyncError, bggSession, syncCollection, syncPlays } from "@/lib/bggSync";
 import { rebuildPlaces, rebuildPlayers } from "@/lib/registry";
-import { isBggSessionAlive } from "@/lib/bggWrite";
+import { bggWriteHealth, type BggWriteProblem } from "@/lib/bggWrite";
 
 export const maxDuration = 60;
 
@@ -37,19 +37,19 @@ export async function POST(req: NextRequest) {
     // rejects server-to-server calls, so a failed login must NOT abort the whole
     // sync — fall back to key-only reads instead of losing the import too.
     let cookie: string | undefined;
-    let loginFailed = false;
-    let cookieDead = false;
+    // Reads succeed with the API key alone, so a broken write path (expired
+    // cookie, endpoint BGG moved, failed login) would otherwise leave the sync
+    // looking healthy while every write fails. Every caller shows this as is.
+    let writeProblem: BggWriteProblem = null;
     if (settings.bggCookie?.trim()) {
       // A pasted browser cookie is the working write path (login is Cloudflare-blocked).
       cookie = settings.bggCookie.trim();
-      // Reads would succeed with the API key alone, so an expired cookie would
-      // otherwise make the sync look perfectly healthy while every write fails.
-      cookieDead = !(await isBggSessionAlive(cookie));
+      writeProblem = await bggWriteHealth(cookie);
     } else if (settings.bggPassword?.trim()) {
       try {
         cookie = await bggSession(username, settings.bggPassword);
       } catch {
-        loginFailed = true;
+        writeProblem = "Login BGG non riuscito: scritture su BGG non disponibili al momento.";
       }
     }
     const collection = await syncCollection(username, cookie);
@@ -71,8 +71,7 @@ export async function POST(req: NextRequest) {
       games:      collection,
       plays,
       lastSyncAt: updated.lastSyncAt,
-      loginFailed,
-      cookieDead,
+      writeProblem,
     });
   } catch (err: unknown) {
     if (err instanceof BggSyncError)

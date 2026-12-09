@@ -105,31 +105,43 @@ async function sessionCookie(): Promise<string> {
 }
 
 /**
- * Is the stored BGG session still alive? geekplay answers "You must login to
- * save plays" when unauthenticated and a validation error when authenticated,
- * so we send a deliberately invalid play (no objectid) — nothing can be created
- * either way. Used by the sync to warn that writes are silently dead, instead of
- * letting the user find out days later from an unpublished play.
+ * Cloudflare's own wall (managed challenge "Just a moment…" or block page
+ * "Attention Required!"), told apart from BGG itself answering in HTML. geekplay
+ * reports some errors as an HTML messagebox ("Play does not exist."): reading
+ * every HTML body as Cloudflare turned those real answers into a false alarm.
  */
-export async function isBggSessionAlive(cookie: string): Promise<boolean> {
-  try {
-    const res = await withBggTimeout(
-      fetch(GEEKPLAY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", Cookie: cookie },
-        body: JSON.stringify({ ajax: 1, action: "save", version: 2, objecttype: "thing" }),
-      }),
-      8000,
-    );
-    const text = await res.text();
-    if (res.headers.get("cf-mitigated") || text.trimStart().startsWith("<")) return false;
-    return !/must login/i.test(text);
-  } catch {
-    return false;
-  }
+function isCloudflareWall(res: Response, text: string): boolean {
+  return !!res.headers.get("cf-mitigated")
+    || /<title>[^<]*(Just a moment|Attention Required)/i.test(text)
+    || text.includes("challenges.cloudflare.com");
 }
 
-async function geekplay(cookie: string, body: Record<string, unknown>): Promise<string> {
+/** Body of a BGG write response; a Cloudflare wall instead of the API is an error. */
+async function readBgg(res: Response): Promise<string> {
+  const text = await res.text();
+  if (isCloudflareWall(res, text))
+    throw new BggWriteError("BGG ha risposto con una verifica del browser invece che con l'API.");
+  return text;
+}
+
+type GeekplayReply = { error?: string; playid?: string | number; success?: boolean };
+
+/**
+ * geekplay answers in JSON, except that some errors come back as an HTML
+ * `messagebox error`. Both become `{ error }`, so callers reason about the
+ * message and not about the format it arrived in.
+ */
+function parseGeekplay(text: string): GeekplayReply {
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === "object") return parsed as GeekplayReply;
+  } catch { /* not JSON: maybe a messagebox */ }
+  const box = text.match(/class=['"]messagebox error['"][^>]*>([\s\S]*?)<\/div>/i)?.[1];
+  if (box) return { error: box.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() };
+  throw new BggWriteError("Risposta di BGG non leggibile.");
+}
+
+async function geekplay(cookie: string, body: Record<string, unknown>): Promise<GeekplayReply> {
   const res = await fetch(GEEKPLAY_URL, {
     method: "POST",
     headers: {
@@ -140,14 +152,9 @@ async function geekplay(cookie: string, body: Record<string, unknown>): Promise<
     body: JSON.stringify(body),
   });
 
-  const text = await res.text();
-
-  // A Cloudflare challenge comes back as HTML rather than the endpoint's JSON.
-  if (res.headers.get("cf-mitigated") || text.trimStart().startsWith("<"))
-    throw new BggWriteError("BGG ha risposto con una verifica del browser invece che con l'API.");
-
+  const text = await readBgg(res);
   if (!res.ok) throw new BggWriteError(`BGG ha risposto ${res.status}`);
-  return text;
+  return parseGeekplay(text);
 }
 
 /**
@@ -158,7 +165,7 @@ async function geekplay(cookie: string, body: Record<string, unknown>): Promise<
 export async function savePlayToBgg(input: BggPlayInput): Promise<number> {
   const cookie = await sessionCookie();
 
-  const text = await geekplay(cookie, {
+  const parsed = await geekplay(cookie, {
     ajax: 1,
     action: "save",
     version: 2,
@@ -186,13 +193,6 @@ export async function savePlayToBgg(input: BggPlayInput): Promise<number> {
     })),
   });
 
-  let parsed: { playid?: string | number; error?: string };
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new BggWriteError("Risposta di BGG non leggibile.");
-  }
-
   if (parsed.error) throw new BggWriteError(parsed.error);
 
   const playid = Number(parsed.playid);
@@ -206,9 +206,15 @@ export async function savePlayToBgg(input: BggPlayInput): Promise<number> {
  * Collection edits do NOT go through geekcollection.php — that endpoint is
  * behind a Cloudflare challenge even with a valid session. The JSON API is
  * reachable: GET the item, change its flags, PUT it back wrapped in `item`.
+ *
+ * The one place the resource is spelled, for every verb (create, read, update,
+ * delete) and for the health probe. BGG renamed it from `collectionitems` to
+ * `collectionitem` (late Nov 2026; the old path 404s on every verb): the path
+ * the site's own frontend uses (geekcollection bundle, collectionTools) is the
+ * reference when it moves again.
  */
-const COLLECTION_ITEM_URL = (collId: number) =>
-  `https://boardgamegeek.com/api/collectionitems/${collId}`;
+const COLLECTION_ITEM_BASE = "https://boardgamegeek.com/api/collectionitem";
+const COLLECTION_ITEM_URL = (collId: number) => `${COLLECTION_ITEM_BASE}/${collId}`;
 
 /** Loads the user-configured status↔BGG mapping (falls back to built-in defaults). */
 async function loadStatusConfig(): Promise<StatusDef[]> {
@@ -228,9 +234,7 @@ export async function statusMapsToBgg(status: string): Promise<boolean> {
 
 async function collectionItem(cookie: string, collId: number): Promise<Record<string, unknown>> {
   const res = await fetch(COLLECTION_ITEM_URL(collId), { cache: "no-store", headers: { Cookie: cookie } });
-  const text = await res.text();
-  if (res.headers.get("cf-mitigated") || text.trimStart().startsWith("<"))
-    throw new BggWriteError("BGG ha risposto con una verifica del browser invece che con l'API.");
+  const text = await readBgg(res);
   if (!res.ok) throw new BggWriteError(`BGG ha risposto ${res.status} leggendo la collezione`);
 
   try {
@@ -249,9 +253,7 @@ async function putCollectionItem(cookie: string, collId: number, item: Record<st
     headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", Cookie: cookie },
     body: JSON.stringify({ item }),   // the API only accepts the wrapped form
   });
-  const text = await res.text();
-  if (res.headers.get("cf-mitigated") || text.trimStart().startsWith("<"))
-    throw new BggWriteError("BGG ha risposto con una verifica del browser invece che con l'API.");
+  await readBgg(res);
   if (!res.ok) throw new BggWriteError(`BGG ha rifiutato la modifica (${res.status})`);
 }
 
@@ -341,15 +343,13 @@ export async function ensureCollectionItemOnBgg(bggId: number, status: string): 
   if (lookup.state === "unknown")
     throw new BggWriteError("Impossibile verificare la collezione BGG; riprovo alla prossima sincronizzazione.");
 
-  const res = await fetch("https://boardgamegeek.com/api/collectionitems", {
+  const res = await fetch(COLLECTION_ITEM_BASE, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", Cookie: cookie },
     // objectid must be a string here; a number is rejected as "Invalid item".
     body: JSON.stringify({ item: { objecttype: "thing", objectid: String(bggId), status: flags } }),
   });
-  const text = await res.text();
-  if (res.headers.get("cf-mitigated") || text.trimStart().startsWith("<"))
-    throw new BggWriteError("BGG ha risposto con una verifica del browser invece che con l'API.");
+  await readBgg(res);
   if (!res.ok) throw new BggWriteError(`BGG non ha accettato il gioco (${res.status})`);
 
   // The create response carries no id, so read it back. If the readback can't
@@ -370,27 +370,93 @@ export async function clearCollectionStatusOnBgg(collId: number): Promise<void> 
     method: "DELETE",
     headers: { "X-Requested-With": "XMLHttpRequest", Cookie: cookie },
   });
-  const text = await res.text();
-  if (res.headers.get("cf-mitigated") || text.trimStart().startsWith("<"))
-    throw new BggWriteError("BGG ha risposto con una verifica del browser invece che con l'API.");
+  await readBgg(res);
   if (!res.ok) throw new BggWriteError(`BGG non ha rimosso il gioco (${res.status})`);
 }
 
 export async function deletePlayFromBgg(bggPlayId: number): Promise<void> {
   const cookie = await sessionCookie();
-  const text = await geekplay(cookie, { ajax: 1, action: "delete", playid: bggPlayId, finalize: 1 });
+  const parsed = await geekplay(cookie, { ajax: 1, action: "delete", playid: bggPlayId, finalize: 1 });
 
-  try {
-    const parsed = JSON.parse(text);
-    // Already gone (e.g. a retry after a half-completed delete) is success, not
-    // a failure — the goal state is "not on BGG", and it's there.
-    if (parsed.error && /not\s*found|does\s*not\s*exist|invalid/i.test(String(parsed.error))) return;
-    if (parsed.error) throw new BggWriteError(parsed.error);
-    if (parsed.success !== true) throw new BggWriteError("BGG non ha confermato l'eliminazione.");
-  } catch (err) {
-    if (err instanceof BggWriteError) throw err;
-    throw new BggWriteError("Risposta di BGG non leggibile.");
-  }
+  // Already gone (deleted on the site, or a retry after a half-completed delete)
+  // is success, not a failure — the goal state is "not on BGG", and it's there.
+  // BGG says so in an HTML messagebox ("Play does not exist."), see parseGeekplay.
+  if (parsed.error && /not\s*found|does\s*not\s*exist|invalid/i.test(parsed.error)) return;
+  if (parsed.error) throw new BggWriteError(parsed.error);
+  if (parsed.success !== true) throw new BggWriteError("BGG non ha confermato l'eliminazione.");
+}
+
+// ── Write-path health ─────────────────────────────────────────────────────────
+
+/** null = writes work; otherwise what's wrong, worded for the user. */
+export type BggWriteProblem = string | null;
+
+type ProbeOutcome = "ok" | "session" | "moved" | { other: string };
+
+/**
+ * Can we write to BGG at all? Reads pass on the API key alone, so without this
+ * a dead session — or an endpoint BGG renamed under us — leaves the sync green
+ * while every write fails, and the user finds out weeks later. Each write
+ * endpoint gets a request that cannot create anything (a play with no
+ * objectid, a collection item with no objectid); the answer separates the
+ * cases: validation error = alive and logged in, "must login"/401/403 = session
+ * dead, 404 = endpoint moved.
+ */
+export async function bggWriteHealth(cookie: string): Promise<BggWriteProblem> {
+  const send = (url: string, body: unknown) => withBggTimeout(
+    fetch(url, {
+      method: "POST",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest", Cookie: cookie },
+      body: JSON.stringify(body),
+    }),
+    8000,
+  );
+
+  const probes: { name: string; run: () => Promise<ProbeOutcome> }[] = [
+    {
+      name: "partite (geekplay)",
+      run: async () => {
+        const res = await send(GEEKPLAY_URL, { ajax: 1, action: "save", version: 2, objecttype: "thing" });
+        const text = await readBgg(res);
+        if (res.status === 404) return "moved";
+        if (!res.ok) return { other: `risposta ${res.status}` };
+        return /must login/i.test(parseGeekplay(text).error ?? "") ? "session" : "ok";
+      },
+    },
+    {
+      name: "collezione (collectionitem)",
+      run: async () => {
+        const res = await send(COLLECTION_ITEM_BASE, { item: { objecttype: "thing" } });
+        await readBgg(res);
+        if (res.status === 400) return "ok";
+        if (res.status === 401 || res.status === 403) return "session";
+        if (res.status === 404) return "moved";
+        return { other: `risposta ${res.status}` };
+      },
+    },
+  ];
+
+  const outcomes = await Promise.all(probes.map(async p => {
+    try {
+      return { name: p.name, outcome: await p.run() };
+    } catch (err) {
+      const why = err instanceof BggTimeoutError ? "BGG non ha risposto in tempo"
+        : err instanceof BggWriteError ? err.message : "BGG non raggiungibile";
+      return { name: p.name, outcome: { other: why } as ProbeOutcome };
+    }
+  }));
+
+  // A dead session explains every failure at once: say that and nothing else.
+  if (outcomes.some(o => o.outcome === "session"))
+    return "Sessione BGG scaduta: le scritture su BGG non funzionano, rinnova il cookie.";
+  const moved = outcomes.filter(o => o.outcome === "moved").map(o => o.name);
+  if (moved.length)
+    return `BGG ha spostato l'API di ${moved.join(" e ")} (404): quelle scritture non arrivano su BGG finché l'app non si aggiorna.`;
+  const other = outcomes.filter(o => typeof o.outcome === "object");
+  if (other.length)
+    return `Scritture BGG non verificabili (${other.map(o => `${o.name}: ${(o.outcome as { other: string }).other}`).join("; ")}).`;
+  return null;
 }
 
 /**

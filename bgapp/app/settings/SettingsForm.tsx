@@ -144,7 +144,9 @@ export default function SettingsForm({
           `${data.games.enriched} giochi arricchiti`,
           `${data.plays.imported} partite`,
         ];
-        setSyncMsg({ text: parts.join(", ") + ".", ok: true });
+        setSyncMsg(data.writeProblem
+          ? { text: `${parts.join(", ")}. ${data.writeProblem}`, ok: false }
+          : { text: parts.join(", ") + ".", ok: true });
         setLastSync(formatSync(new Date(data.lastSyncAt)));
       }
     } catch {

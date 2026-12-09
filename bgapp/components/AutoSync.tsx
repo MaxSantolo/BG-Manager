@@ -41,6 +41,10 @@ export default function AutoSync() {
           return;
         }
 
+        // Writes broken while reads work: the one thing a quiet auto-sync must
+        // not keep quiet, or the user learns it from an unpublished change.
+        if (data.writeProblem) show(data.writeProblem, "error");
+
         const changed = (data.games?.imported ?? 0) + (data.games?.enriched ?? 0)
           + (data.games?.statusChanged ?? 0) + (data.games?.wishlistImported ?? 0)
           + (data.plays?.imported ?? 0);
