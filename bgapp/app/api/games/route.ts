@@ -5,7 +5,8 @@ import { getBggGame } from "@/lib/bgg";
 import { expansionOfFromBody, checkExpansionOf, EXPANSION_TYPE } from "@/lib/expansion";
 import { preorderFromBody } from "@/lib/preorderFields";
 import { parseDayInput } from "@/lib/dates";
-import { findBggConflict, isUniqueViolation } from "@/lib/dupCheck";
+import { isUniqueViolation } from "@/lib/dupCheck";
+import { checkBggLink } from "@/lib/bggLink";
 import { pushGame } from "@/lib/bggOutbox";
 
 export const maxDuration = 60;
@@ -47,12 +48,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const body = await request.json();
 
-  // One row per BGG id: reject a game already in the collection or on the
-  // wishlist. Manual games (no bggId) are exempt and may repeat.
-  if (body.bggId) {
-    const conflict = await findBggConflict(parseInt(body.bggId));
-    if (conflict) return NextResponse.json({ error: "duplicate", existing: conflict }, { status: 409 });
-  }
+  // The BGG link goes through the one gate (lib/bggLink): a valid id, free
+  // across collection and wishlist, of a linkable type. Manual games (no
+  // bggId) are exempt and may repeat.
+  const link = await checkBggLink(body.bggId);
+  if (!link.ok) return NextResponse.json(link.body, { status: link.status });
+  const bggId = link.bggId;
 
   // Pre-validate sleeve magazine before creating anything
   if (Array.isArray(body.sleeves) && body.sleeves.length > 0) {
@@ -95,8 +96,8 @@ export async function POST(request: NextRequest) {
 
   // If bggId provided and no thumbnail yet, auto-fetch from BGG
   let bggData = null;
-  if (body.bggId && !body.thumbnail) {
-    bggData = await getBggGame(parseInt(body.bggId));
+  if (bggId && !body.thumbnail) {
+    bggData = await getBggGame(bggId);
   }
 
   // Game row + its sleeve associations + the warehouse decrements are one
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest) {
     game = await prismaTx.$transaction(async (tx) => {
     const created = await tx.game.create({
       data: {
-        bggId:        body.bggId           ? parseInt(body.bggId) : null,
+        bggId,
         name:         body.name,
         type:         body.type            || "Base",
         cost:         body.cost != null    ? parseFloat(body.cost) : null,
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest) {
         bggEnrichedAt: bggData ? new Date() : null,
         // In the BGG collection too: queued here, delivered by pushGame below
         // or, failing that, by the next sync (lib/bggOutbox).
-        bggPendingAt: body.bggId ? new Date() : null,
+        bggPendingAt: bggId ? new Date() : null,
       },
     });
 

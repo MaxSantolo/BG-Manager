@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { findBggConflict, isUniqueViolation, isNotFound } from "@/lib/dupCheck";
+import { isUniqueViolation, isNotFound } from "@/lib/dupCheck";
+import { checkBggLink } from "@/lib/bggLink";
 
 export async function GET(
   _request: NextRequest,
@@ -19,18 +20,19 @@ export async function PUT(
   const { id } = await params;
   const body = await request.json();
 
-  // Re-linking to a bggId owned elsewhere would break one-row-per-BGG-id.
-  if (body.bggId != null) {
-    const conflict = await findBggConflict(parseInt(body.bggId), { wishlistId: parseInt(id) });
-    if (conflict) return NextResponse.json({ error: "duplicate", existing: conflict }, { status: 409 });
-  }
+  // A new BGG link goes through the one gate (lib/bggLink): free across
+  // collection and wishlist, of a linkable type. The unchanged link is not
+  // re-checked, so an ordinary edit doesn't depend on BGG being up.
+  const before = await prisma.wishlistGame.findUnique({ where: { id: parseInt(id) }, select: { bggId: true } });
+  const link = await checkBggLink(body.bggId, { current: before?.bggId ?? null, ignore: { wishlistId: parseInt(id) } });
+  if (!link.ok) return NextResponse.json(link.body, { status: link.status });
 
   let game;
   try {
     game = await prisma.wishlistGame.update({
     where: { id: parseInt(id) },
     data: {
-      bggId: body.bggId != null ? parseInt(body.bggId) : null,
+      bggId: link.bggId,
       name: body.name,
       type: body.type,
       valueRange: body.valueRange ?? null,

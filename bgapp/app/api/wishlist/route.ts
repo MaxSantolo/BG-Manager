@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { findBggConflict, isUniqueViolation } from "@/lib/dupCheck";
+import { isUniqueViolation } from "@/lib/dupCheck";
+import { checkBggLink } from "@/lib/bggLink";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -24,17 +25,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const body = await request.json();
 
-  // One row per BGG id: reject if already on the wishlist or in the collection.
-  if (body.bggId) {
-    const conflict = await findBggConflict(parseInt(body.bggId));
-    if (conflict) return NextResponse.json({ error: "duplicate", existing: conflict }, { status: 409 });
-  }
+  // The BGG link goes through the one gate (lib/bggLink): a valid id, free
+  // across collection and wishlist, of a linkable type.
+  const link = await checkBggLink(body.bggId);
+  if (!link.ok) return NextResponse.json(link.body, { status: link.status });
 
   let game;
   try {
     game = await prisma.wishlistGame.create({
     data: {
-      bggId: body.bggId || null,
+      bggId: link.bggId,
       name: body.name,
       type: body.type || "Base",
       valueRange: body.valueRange || null,

@@ -8,6 +8,8 @@ export interface BggSearchResult {
 
 export interface BggGameDetail {
   id: number;
+  /** BGG's thing type ("boardgame", "rpgitem"…): see LINKABLE_BGG_TYPES. */
+  bggType: string;
   name: string;
   yearPublished?: number;
   description?: string;
@@ -25,6 +27,17 @@ export interface BggGameDetail {
 }
 
 const BGG_BASE = "https://boardgamegeek.com/xmlapi2";
+
+/**
+ * The BGG thing types a Game or WishlistGame may link to: what the search
+ * offers and what the collection sync downloads. An id of any other type
+ * (an RPG item, a video game) is invisible to the sync and its BGG entry
+ * can't be reconciled, so lib/bggLink refuses it on every write.
+ */
+export const LINKABLE_BGG_TYPES: readonly string[] = ["boardgame", "boardgameexpansion"];
+
+/** BGG could not answer (HTTP error, rate limit, network): not the same as "no such id". */
+export class BggUnavailableError extends Error {}
 // Read the token from the environment only — never bake a key into the bundle.
 // Without one we simply send no Authorization header (the xmlapi2 read endpoints
 // still answer unauthenticated for most calls).
@@ -36,7 +49,7 @@ export const bggHeaders: Record<string, string> = BGG_TOKEN
 // ── Search ────────────────────────────────────────────────────────────────────
 
 export async function searchBgg(query: string): Promise<BggSearchResult[]> {
-  const url = `${BGG_BASE}/search?query=${encodeURIComponent(query)}&type=boardgame,boardgameexpansion`;
+  const url = `${BGG_BASE}/search?query=${encodeURIComponent(query)}&type=${LINKABLE_BGG_TYPES.join(",")}`;
   const res = await fetch(url, { headers: bggHeaders, next: { revalidate: 3600 } });
   if (!res.ok) return [];
 
@@ -81,15 +94,35 @@ export async function searchBgg(query: string): Promise<BggSearchResult[]> {
 
 // ── Game detail ───────────────────────────────────────────────────────────────
 
+/** Lenient: null for "not found" and for "BGG unavailable" alike. Writes that link an id use lookupBggGame. */
 export async function getBggGame(id: number): Promise<BggGameDetail | null> {
+  try {
+    return await lookupBggGame(id);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Any BGG thing, whatever its type (bggType says which). null when BGG has no
+ * item with that id; throws BggUnavailableError when BGG can't answer, so a
+ * caller that must decide (lib/bggLink) never takes an outage for a verdict.
+ */
+export async function lookupBggGame(id: number): Promise<BggGameDetail | null> {
   const url = `${BGG_BASE}/thing?id=${id}&stats=1`;
-  const res = await fetch(url, { headers: bggHeaders, next: { revalidate: 86400 } });
-  if (!res.ok) return null;
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: bggHeaders, next: { revalidate: 86400 } });
+  } catch (err) {
+    throw new BggUnavailableError(`BGG non raggiungibile: ${(err as Error).message}`);
+  }
+  if (!res.ok) throw new BggUnavailableError(`BGG ha risposto ${res.status}`);
 
   const xml = await res.text();
 
+  const bggType   = xml.match(/<item\s+type="([^"]+)"/)?.[1];
   const nameMatch = xml.match(/<name type="primary"[^/]*value="([^"]+)"/);
-  if (!nameMatch) return null;
+  if (!bggType || !nameMatch) return null;
 
   const yearMatch   = xml.match(/<yearpublished value="(\d+)"/);
   const thumbMatch  = xml.match(/<thumbnail>([\s\S]*?)<\/thumbnail>/);
@@ -121,6 +154,7 @@ export async function getBggGame(id: number): Promise<BggGameDetail | null> {
 
   return {
     id,
+    bggType,
     name: decodeXmlEntities(nameMatch[1]),
     yearPublished: yearMatch ? parseInt(yearMatch[1]) : undefined,
     thumbnail: thumbMatch?.[1]?.trim() || undefined,

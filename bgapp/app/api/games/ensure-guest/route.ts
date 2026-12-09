@@ -1,22 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isUniqueViolation } from "@/lib/dupCheck";
+import { parseBggId, verifyBggType } from "@/lib/bggLink";
 
 // Finds or creates a game by bggId with status "GiocatoEsterno".
 // If the game already exists in any status, returns it as-is.
 export async function POST(req: NextRequest) {
-  const { bggId, name, thumbnail, image, bggRating, bggWeight,
+  const { bggId: rawBggId, name, thumbnail, image, bggRating, bggWeight,
           minPlayers, maxPlayers, playTime, yearPublished } = await req.json();
 
   if (!name?.trim()) return NextResponse.json({ error: "Nome richiesto" }, { status: 400 });
+  const parsed = parseBggId(rawBggId);
+  if (!parsed.ok) return NextResponse.json(parsed.body, { status: parsed.status });
+  const bggId = parsed.bggId;
 
   // If bggId provided, reuse an existing collection row; otherwise honour the
   // one-row-per-bggId invariant by clearing any wishlist entry first (logging an
   // external play of a wishlisted game promotes it out of the wishlist — leaving
   // both would be the cross-table duplicate dupCheck forbids).
+  // Find-or-create, so an id already here is reused, not a conflict; a new one
+  // must be of a linkable type, the same rule as every write (lib/bggLink).
   if (bggId) {
     const existing = await prisma.game.findFirst({ where: { bggId } });
     if (existing) return NextResponse.json({ id: existing.id, status: existing.status });
+    const refusal = await verifyBggType(bggId);
+    if (refusal) return NextResponse.json(refusal.body, { status: refusal.status });
     await prisma.wishlistGame.deleteMany({ where: { bggId } });
   }
 

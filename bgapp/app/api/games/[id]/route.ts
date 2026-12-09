@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { prismaTx } from "@/lib/prismaTx";
-import { findBggConflict, isUniqueViolation, isNotFound } from "@/lib/dupCheck";
+import { isUniqueViolation, isNotFound } from "@/lib/dupCheck";
+import { checkBggLink } from "@/lib/bggLink";
 import { asWinMode } from "@/lib/winner";
 import { preorderFromBody } from "@/lib/preorderFields";
 import { parseDayInput } from "@/lib/dates";
@@ -73,9 +74,15 @@ export async function PUT(
     select: { status: true, bggCollId: true, bggId: true },
   });
 
+  // A new BGG link goes through the one gate (lib/bggLink): free across
+  // collection and wishlist, of a linkable type. The unchanged link is not
+  // re-checked, so an ordinary edit doesn't depend on BGG being up.
+  const link = await checkBggLink(body.bggId, { current: before?.bggId ?? null, ignore: { collectionId: gameIdNum } });
+  if (!link.ok) return NextResponse.json(link.body, { status: link.status });
+
   // Relinking to a different BGG game invalidates the stored collection id —
   // keeping it would push this game's edits onto the previous game's entry.
-  const newBggId = body.bggId != null ? parseInt(body.bggId) : null;
+  const newBggId = link.bggId;
   const relinked = before != null && newBggId !== before.bggId;
 
   // Un prezzo di vendita significa: venduto. La regola vive qui, non solo nel
@@ -112,13 +119,6 @@ export async function PUT(
   // a new BGG link, and a game that never got its BGG entry.
   const statusChanged = resolvedStatus !== undefined && resolvedStatus !== before?.status;
   const queueForBgg = newBggId != null && (relinked || statusChanged || !before?.bggCollId);
-
-  // Re-linking to a bggId already owned by another game (or on the wishlist)
-  // would violate one-row-per-BGG-id — reject before writing.
-  if (relinked && newBggId != null) {
-    const conflict = await findBggConflict(newBggId, { collectionId: gameIdNum });
-    if (conflict) return NextResponse.json({ error: "duplicate", existing: conflict }, { status: 409 });
-  }
 
   // Stock deltas + the game update + the association rebuild are one atomic
   // unit, so a mid-sequence failure can't leave stock and associations out of
