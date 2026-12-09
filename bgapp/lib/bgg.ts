@@ -1,3 +1,5 @@
+import { decodeHTMLStrict, decodeXML } from "entities";
+
 export interface BggSearchResult {
   id: number;
   name: string;
@@ -115,9 +117,7 @@ export async function getBggGame(id: number): Promise<BggGameDetail | null> {
   }
 
   const rawDesc = descMatch?.[1]?.trim() ?? "";
-  const description = rawDesc
-    ? decodeXmlEntities(rawDesc).replace(/<[^>]+>/g, "").trim()
-    : undefined;
+  const description = rawDesc ? htmlToText(decodeXmlEntities(rawDesc)) || undefined : undefined;
 
   return {
     id,
@@ -175,13 +175,23 @@ export async function getBggUser(username: string): Promise<BggUserInfo> {
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
 
+/**
+ * BGG XML text has two encoding layers, decoded in two explicit steps:
+ * - XML: every attribute and element text (names, designers, play fields).
+ *   One pass: decoding twice would turn a literal "&lt;" into "<".
+ * - HTML: only `<description>` is HTML inside the XML text, so its entities
+ *   (`&amp;rsquo;` on the wire → `&rsquo;` → ’) need the full HTML table:
+ *   see htmlToText. Hand-written tables missed most of it (&mdash;, &eacute;…).
+ */
 export function decodeXmlEntities(str: string): string {
-  return str
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  return decodeXML(str);
+}
+
+/**
+ * HTML (already XML-decoded) → plain text: tags out first, then entities, so
+ * markup written as text ("&lt;b&gt;") survives as text. Strict mode decodes
+ * only entities closed by ";" — legacy forms would turn "R&notes" into "R¬es".
+ */
+export function htmlToText(html: string): string {
+  return decodeHTMLStrict(html.replace(/<[^>]+>/g, "")).trim();
 }
