@@ -256,6 +256,9 @@ export default async function GameDetailPage({
                           <p className="text-xs" style={{ color: "var(--text-muted)" }}>—</p>
                         )}
                       </div>
+                      {play.incomplete && (
+                        <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>incompleta</span>
+                      )}
                       {play.quantity > 1 && (
                         <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>×{play.quantity}</span>
                       )}

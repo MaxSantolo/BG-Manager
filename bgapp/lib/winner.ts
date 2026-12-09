@@ -28,6 +28,17 @@ export function parseScore(s: string | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * An incomplete play has no winner: nobody finished, so nobody won. The one
+ * place the rule lives — the play routes run it before both the local save and
+ * the BGG push, whatever the client sent; the picker mirrors it while editing.
+ * Rivals already treat a play nobody won as company, not as wins or losses.
+ */
+export function noWinnersIfIncomplete<P>(players: P[] | null | undefined, incomplete: boolean): P[] | null | undefined {
+  if (!incomplete || !Array.isArray(players)) return players;
+  return players.map(p => ({ ...p, win: false }));
+}
+
 /** Selectable team labels (empty = no team / free-for-all). */
 export const TEAMS = ["A", "B", "C", "D", "E", "F"] as const;
 

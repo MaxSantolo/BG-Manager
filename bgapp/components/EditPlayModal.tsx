@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Pencil, Trash2, X, Save, Loader2, AlertCircle } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
 import { asWinMode, WIN_MODES, type WinMode } from "@/lib/winner";
-import PlayerPicker, { type PlayPlayer } from "./PlayerPicker";
+import PlayerPicker, { IncompleteToggle, type PlayPlayer } from "./PlayerPicker";
 import PlacePicker from "./PlacePicker";
 import { parsePlayers } from "@/lib/playPlayers";
 
@@ -170,18 +170,15 @@ export default function EditPlayModal({ play, winMode }: Props) {
                   </select>
                 </div>
 
-                <PlayerPicker players={players} onChange={setPlayers} winMode={mode} />
+                <IncompleteToggle checked={incomplete} onChange={setIncomplete} />
+
+                <PlayerPicker players={players} onChange={setPlayers} winMode={mode} noWinners={incomplete} />
 
                 <div>
                   <Label>Note</Label>
                   <textarea value={notes} onChange={e => setNotes(e.target.value)}
                     rows={2} className="w-full resize-none text-sm" placeholder="Note…" />
                 </div>
-
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={incomplete} onChange={e => setIncomplete(e.target.checked)} />
-                  <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Partita incompleta</span>
-                </label>
 
                 {error && (
                   <div className="flex items-start gap-2 text-sm p-3 rounded-lg"

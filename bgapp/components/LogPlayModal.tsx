@@ -6,7 +6,7 @@ import { Plus, X, Loader2, CheckCircle, AlertCircle, Trophy, Search } from "luci
 import type { BggGameDetail } from "@/lib/bgg";
 import { apiFetch } from "@/lib/fetchClient";
 import { asWinMode, WIN_MODES, type WinMode } from "@/lib/winner";
-import PlayerPicker, { type PlayPlayer } from "./PlayerPicker";
+import PlayerPicker, { IncompleteToggle, type PlayPlayer } from "./PlayerPicker";
 import PlacePicker from "./PlacePicker";
 
 interface Game {
@@ -411,7 +411,9 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                   </select>
                 </div>
 
-                <PlayerPicker players={players} onChange={setPlayers} winMode={winMode} />
+                <IncompleteToggle checked={incomplete} onChange={setIncomplete} />
+
+                <PlayerPicker players={players} onChange={setPlayers} winMode={winMode} noWinners={incomplete} />
 
                 <div>
                   <Label>Note</Label>

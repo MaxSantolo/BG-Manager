@@ -25,6 +25,27 @@ interface Props {
   onChange: (players: PlayPlayer[]) => void;
   /** The game's rule for deciding the winner (drives the 🏆 behaviour). */
   winMode?: WinMode;
+  /**
+   * Incomplete play: nobody wins. Hides every 🏆 control, clears the flags, and
+   * stops the score-based recompute; the server enforces the same rule
+   * (noWinnersIfIncomplete), this only keeps the form honest while editing.
+   */
+  noWinners?: boolean;
+}
+
+/** The "incomplete play" switch, the same in the log and the edit modal. */
+export function IncompleteToggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-start gap-2 cursor-pointer">
+      <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="mt-0.5" />
+      <span className="text-sm" style={{ color: "var(--text-secondary)" }}>
+        Partita incompleta, senza vincitori
+        <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+          Non finita: nessuno vince e non conta nelle vittorie, qui né su BGG.
+        </span>
+      </span>
+    </label>
+  );
 }
 
 /** Deterministic tint per name, so anonymous players still read as distinct. */
@@ -61,7 +82,7 @@ export function Avatar({ name, url, size = 26 }: { name: string; url?: string | 
   );
 }
 
-export default function PlayerPicker({ players, onChange, winMode = "manual" }: Props) {
+export default function PlayerPicker({ players, onChange, winMode = "manual", noWinners = false }: Props) {
   const [registry, setRegistry] = useState<RegistryPlayer[]>([]);
   const [picking, setPicking]   = useState(false);
   const [creating, setCreating] = useState(false);
@@ -97,12 +118,13 @@ export default function PlayerPicker({ players, onChange, winMode = "manual" }: 
   const avatarFor = (p: PlayPlayer) =>
     registry.find(r => r.name === p.name)?.avatarUrl ?? null;
 
-  const auto = winMode === "high" || winMode === "low";
+  const auto = !noWinners && (winMode === "high" || winMode === "low");
 
   // For high/low, keep the 🏆 in sync with the scores as they're typed. Returns
   // the list unchanged when no numeric score decides it yet (autoWinFlags null),
-  // so manual flags survive until a real score exists.
+  // so manual flags survive until a real score exists. Incomplete: no winners.
   function withAutoWins(list: PlayPlayer[]): PlayPlayer[] {
+    if (noWinners) return list.map(p => (p.win ? { ...p, win: false } : p));
     const flags = autoWinFlags(list, winMode);
     return flags ? list.map((p, i) => ({ ...p, win: flags[i] })) : list;
   }
@@ -115,17 +137,19 @@ export default function PlayerPicker({ players, onChange, winMode = "manual" }: 
 
   const anyTeams = players.some(p => (p.team ?? "").trim() !== "");
 
-  // When the win rule itself changes (user switching it in the play modal),
-  // recompute the 🏆 from the current scores — but NOT on the first render, so
+  // When the win rule itself changes (user switching the mode, or ticking /
+  // unticking "incomplete" in the play modal), re-derive the 🏆: cleared when
+  // incomplete, otherwise from the current scores. NOT on the first render, so
   // opening an existing play keeps its stored winners untouched.
-  const prevMode = useRef(winMode);
+  const rule = `${winMode}|${noWinners}`;
+  const prevRule = useRef(rule);
   useEffect(() => {
-    if (prevMode.current === winMode) return;
-    prevMode.current = winMode;
-    const flags = autoWinFlags(players, winMode);
-    if (flags) onChange(players.map((p, i) => ({ ...p, win: flags[i] })));
+    if (prevRule.current === rule) return;
+    prevRule.current = rule;
+    const next = withAutoWins(players);
+    if (next.some((p, i) => p.win !== players[i].win)) onChange(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [winMode]);
+  }, [rule]);
 
   function remove(i: number) {
     onChange(withAutoWins(players.filter((_, idx) => idx !== i)));
@@ -190,7 +214,13 @@ export default function PlayerPicker({ players, onChange, winMode = "manual" }: 
         </p>
       )}
 
-      {winMode === "coop" && players.length > 0 && (
+      {noWinners && players.length > 0 && (
+        <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+          Partita incompleta: nessun vincitore. I punti restano registrati.
+        </p>
+      )}
+
+      {winMode === "coop" && !noWinners && players.length > 0 && (
         <div className="flex items-center gap-2 text-xs">
           <span style={{ color: "var(--text-muted)" }}>Esito comune:</span>
           <button type="button" onClick={() => setAllWins(true)}
@@ -233,7 +263,7 @@ export default function PlayerPicker({ players, onChange, winMode = "manual" }: 
             <input type="text" placeholder="Punti" value={p.score}
               onChange={e => update(i, { score: e.target.value })}
               style={{ width: "60px" }} className="text-sm flex-shrink-0" />
-            {winMode !== "coop" && (
+            {winMode !== "coop" && !noWinners && (
               <button type="button" onClick={() => update(i, { win: !p.win })}
                 title={auto ? "Vincitore (calcolato dai punti, clic per forzare)" : "Vincitore"}
                 className="flex-shrink-0 p-1.5 rounded transition-colors"

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { savePlayToBgg, withBggTimeout, bggPushResult } from "@/lib/bggWrite";
 import { toBggDate, toBggPlayers } from "@/lib/playPayload";
 import { registerPlace } from "@/lib/registry";
+import { noWinnersIfIncomplete } from "@/lib/winner";
 
 export const maxDuration = 60;
 
@@ -29,7 +30,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const { bggPlayId, date, quantity, duration, location, notes, incomplete, gameName, bggGameId, gameId, players } = body;
+  const { bggPlayId, date, quantity, duration, location, notes, gameName, bggGameId, gameId } = body;
+  const incomplete = body.incomplete === true;
+  const players = noWinnersIfIncomplete(body.players, incomplete);
 
   // Local write first: a BGG outage must never lose what was just typed.
   const play = await prisma.play.create({
@@ -40,7 +43,7 @@ export async function POST(req: NextRequest) {
       duration:   duration ?? null,
       location:   location ?? null,
       notes:      notes ?? null,
-      incomplete: incomplete ?? false,
+      incomplete,
       gameName,
       bggGameId:  bggGameId ?? null,
       gameId:     gameId ?? null,

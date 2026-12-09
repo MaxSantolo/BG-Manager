@@ -178,7 +178,9 @@ export async function savePlayToBgg(input: BggPlayInput): Promise<number> {
     location:  input.location ?? "",
     quantity:  input.quantity ?? 1,
     incomplete: input.incomplete ? 1 : 0,
-    nowinstats: 0,
+    // An incomplete play has no winners (lib/winner): without this BGG would
+    // book it as a loss for every player in its win stats.
+    nowinstats: input.incomplete ? 1 : 0,
     comments:  input.notes ?? "",
     players: (input.players ?? []).map(p => ({
       username:      p.username ?? "",

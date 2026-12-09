@@ -206,6 +206,9 @@ export default async function PlaysPage() {
                       )}
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
+                      {play.incomplete && (
+                        <span className="text-xs" style={{ color: "var(--text-muted)" }}>incompleta</span>
+                      )}
                       {play.quantity > 1 && (
                         <span className="text-xs" style={{ color: "var(--text-muted)" }}>×{play.quantity}</span>
                       )}
