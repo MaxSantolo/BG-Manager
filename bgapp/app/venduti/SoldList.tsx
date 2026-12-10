@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { formatDayNum } from "@/lib/dates";
 import { eur, signedEur } from "@/lib/format";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface Sold {
   id: number; name: string; thumbnail: string | null; type: string;
@@ -52,9 +52,7 @@ export default function SoldList({ games }: { games: Sold[] }) {
             const gain = g.salePrice != null && g.cost != null ? g.salePrice - g.cost : null;
             return (
               <div key={g.id} className="card p-3 flex items-center gap-3">
-                {g.thumbnail
-                  ? <RemoteImage src={g.thumbnail} alt="" className="w-12 h-12 object-contain rounded flex-shrink-0" />
-                  : <div className="w-12 h-12 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />}
+                <CoverImage cover={g} size={48} className="rounded flex-shrink-0" fallback="box" />
                 <div className="flex-1 min-w-0">
                   <Link href={`/collection/${g.id}?from=${encodeURIComponent("/venduti")}`}
                     className="font-semibold truncate block" style={{ color: "var(--text-primary)", textDecoration: "none" }}>

@@ -18,8 +18,8 @@ export async function GET(req: NextRequest) {
       ...(exclude.length ? { id: { notIn: exclude } } : {}),
     },
     select: {
-      // A preview: the thumbnail is the cover it draws (lib/bggCover).
-      id: true, name: true, thumbnail: true,
+      // Both cover sizes: the picker's box is larger than the thumbnail (lib/bggCover).
+      id: true, name: true, thumbnail: true, image: true,
       bggRating: true, bggWeight: true, minPlayers: true,
       maxPlayers: true, playTime: true, yearPublished: true,
       bggId: true,

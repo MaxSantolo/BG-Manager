@@ -8,12 +8,15 @@ import type { CSSProperties } from "react";
  * A plain <img>, on purpose: next/image would route each one through
  * Vercel's optimizer, a metered quota. The no-img-element rule stays on for
  * the rest of the app, so a new raw <img> is flagged and comes here.
- * Which of BGG's two cover sizes to pass: lib/bggCover.screenCover.
+ * A game's cover doesn't come here directly: it goes through CoverImage,
+ * which decides the sizes to offer (lib/bggCover.coverImage).
  */
 export default function RemoteImage({
-  src, alt = "", className, style, width, height, eager = false, onLoad, onError,
+  src, srcSet, sizes, alt = "", className, style, width, height, eager = false, onLoad, onError,
 }: {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   alt?: string;
   className?: string;
   style?: CSSProperties;
@@ -25,7 +28,7 @@ export default function RemoteImage({
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- the policy above
-    <img src={src} alt={alt} className={className} style={style} width={width} height={height}
+    <img srcSet={srcSet} sizes={sizes} src={src} alt={alt} className={className} style={style} width={width} height={height}
       loading={eager ? "eager" : "lazy"} decoding="async" onLoad={onLoad} onError={onError} />
   );
 }

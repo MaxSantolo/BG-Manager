@@ -7,12 +7,12 @@ import SyncAllButton from "@/components/SyncAllButton";
 import PlaysHeatmap from "@/components/PlaysHeatmap";
 import { OUT_OF_COLLECTION } from "@/lib/status";
 import { findNeverPlayed } from "@/lib/neverPlayed";
-import { screenCover } from "@/lib/bggCover";
 import { playsByDay } from "@/lib/playCalendar";
 import { parsePlayers } from "@/lib/playPlayers";
 import { APP_TZ, dayInput, formatDay, formatDayNum, todayInput } from "@/lib/dates";
 import { eur, eurRound, dec } from "@/lib/format";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
+import type { CoverFields } from "@/lib/bggCover";
 import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
@@ -68,10 +68,8 @@ function Section({ title, href, children, className = "" }: {
   );
 }
 
-function Thumb({ src }: { src: string | null }) {
-  return src
-    ? <RemoteImage src={src} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
-    : <div className="w-8 h-8 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />;
+function Thumb({ cover }: { cover: CoverFields }) {
+  return <CoverImage cover={cover} size={32} className="rounded flex-shrink-0" fallback="box" />;
 }
 
 export default async function Home() {
@@ -122,7 +120,6 @@ export default async function Home() {
   const totalInvested = aggregate._sum.cost ?? 0;
   const toPay = preorders.filter((g) => !g.preorderPaid).reduce((s, g) => s + (g.cost ?? 0), 0);
   const pick = pickOfTheDay(neverPlayed, today);
-  const pickCover = pick && screenCover(pick);
   const todayLong = new Intl.DateTimeFormat("it-IT", {
     weekday: "long", day: "numeric", month: "long", timeZone: "UTC",
   }).format(new Date(`${today}T00:00:00Z`));
@@ -167,7 +164,7 @@ export default async function Home() {
               return (
                 <Link key={l.id} href={`/collection/${l.game.id}`}
                   className="flex items-center gap-3 py-2 first:pt-0 last:pb-0" style={{ textDecoration: "none" }}>
-                  <Thumb src={l.game.thumbnail} />
+                  <Thumb cover={l.game} />
                   <span className="flex-1 min-w-0 text-sm truncate" style={{ color: "var(--text-primary)" }}>
                     {l.game.name} <span style={{ color: "var(--text-muted)" }}>· a {l.borrower}</span>
                   </span>
@@ -191,10 +188,9 @@ export default async function Home() {
             <p className="text-sm" style={{ color: "var(--text-muted)" }}>Hai giocato tutto. Complimenti.</p>
           ) : (
             <Link href={`/collection/${pick.id}`} className="flex gap-4 items-start" style={{ textDecoration: "none" }}>
-              {pickCover
-                ? <RemoteImage src={pickCover} alt="" className="w-24 h-24 object-contain rounded-lg flex-shrink-0" />
-                : <div className="w-24 h-24 rounded-lg flex-shrink-0 flex items-center justify-center"
-                    style={{ backgroundColor: "var(--bg-elevated)" }}><Sparkles size={22} style={{ color: "var(--text-muted)" }} /></div>}
+              <CoverImage cover={pick} size={96} className="rounded-lg flex-shrink-0"
+                fallback={<div className="w-24 h-24 rounded-lg flex-shrink-0 flex items-center justify-center"
+                  style={{ backgroundColor: "var(--bg-elevated)" }}><Sparkles size={22} style={{ color: "var(--text-muted)" }} /></div>} />
               <div className="min-w-0 space-y-1.5">
                 <p className="text-base font-semibold leading-snug" style={{ color: "var(--text-primary)" }}>{pick.name}</p>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
@@ -272,7 +268,7 @@ export default async function Home() {
                   return (
                     <Link key={g.id} href={`/collection/${g.id}`}
                       className="flex items-center gap-3 py-2 first:pt-0 last:pb-0" style={{ textDecoration: "none" }}>
-                      <Thumb src={g.thumbnail} />
+                      <Thumb cover={g} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm truncate" style={{ color: "var(--text-primary)" }}>{g.name}</p>
                         <p className="text-xs truncate" style={{ color: "var(--text-muted)" }}>
@@ -322,7 +318,7 @@ export default async function Home() {
                 <Link key={g.id} href={`/collection/${g.id}`}
                   className="flex items-center gap-3 py-2 first:pt-0 last:pb-0"
                   style={{ textDecoration: "none" }}>
-                  <Thumb src={g.thumbnail} />
+                  <Thumb cover={g} />
                   <span className="flex-1 text-sm truncate" style={{ color: "var(--text-primary)" }}>{g.name}</span>
                   <StatusBadge status={g.status} className="text-xs" />
                 </Link>

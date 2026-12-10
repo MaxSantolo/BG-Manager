@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Plus, Star } from "lucide-react";
 import { GAME_TYPES } from "@/lib/types";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 import PageHeader from "@/components/PageHeader";
 
 interface SearchParams {
@@ -61,13 +61,7 @@ export default async function WishlistPage({
               className="card hover:border-accent transition-colors flex gap-3"
               style={{ textDecoration: "none" }}
             >
-              {game.thumbnail && (
-                <RemoteImage
-                  src={game.thumbnail}
-                  alt=""
-                  className="w-16 h-16 object-contain rounded flex-shrink-0"
-                />
-              )}
+              <CoverImage cover={game} size={64} className="rounded flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm leading-tight" style={{ color: "var(--text-primary)" }}>
                   {game.name}

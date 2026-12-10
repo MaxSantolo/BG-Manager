@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
     where,
     orderBy,
     select: {
-      id: true, name: true, thumbnail: true, bggId: true,
+      id: true, name: true, thumbnail: true, image: true, bggId: true,
       bggRating: true, bggWeight: true, minPlayers: true, maxPlayers: true,
       playTime: true, yearPublished: true, type: true,
     },

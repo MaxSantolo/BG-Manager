@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Dice5, RefreshCw, X, ExternalLink, Star, Users, Clock } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
 import { dec } from "@/lib/format";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface Game {
   id: number;
   name: string;
   thumbnail: string | null;
+  image: string | null;
   bggRating: number | null;
   bggWeight: number | null;
   minPlayers: number | null;
@@ -150,15 +151,13 @@ export default function RandomPicker() {
               {game && !loading && (
                 <div className="w-full space-y-3">
                   <div className="flex gap-4 items-start">
-                    {game.thumbnail ? (
-                      <RemoteImage src={game.thumbnail} alt={game.name}
-                        className="w-24 h-24 object-contain rounded flex-shrink-0" />
-                    ) : (
-                      <div className="w-24 h-24 rounded flex-shrink-0 flex items-center justify-center"
-                        style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", fontSize: "2rem" }}>
-                        🎲
-                      </div>
-                    )}
+                    <CoverImage cover={game} size={96} alt={game.name} className="rounded flex-shrink-0"
+                      fallback={
+                        <div className="w-24 h-24 rounded flex-shrink-0 flex items-center justify-center"
+                          style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", fontSize: "2rem" }}>
+                          🎲
+                        </div>
+                      } />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start gap-2">
                         <p className="font-bold text-base leading-tight" style={{ color: "var(--text-primary)" }}>

@@ -7,7 +7,7 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { useToast } from "@/components/Toast";
 import Avatar from "@/components/Avatar";
 import { apiFetch } from "@/lib/fetchClient";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface LoanGame { id: number; name: string; thumbnail: string | null }
 interface Loan {
@@ -78,9 +78,7 @@ export default function AllLoans({ initialLoans }: { initialLoans: Loan[] }) {
   }
 
   const cover = (g: LoanGame | null) =>
-    g?.thumbnail
-      ? <RemoteImage src={g.thumbnail} alt="" className="w-9 h-9 object-contain rounded flex-shrink-0" />
-      : <div className="w-9 h-9 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />;
+    <CoverImage cover={g ?? {}} size={36} className="rounded flex-shrink-0" fallback="box" />;
 
   return (
     <div className="space-y-6">

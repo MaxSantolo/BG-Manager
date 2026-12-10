@@ -12,8 +12,7 @@ import { parsePlayers } from "@/lib/playPlayers";
 import CardsPanel from "@/components/CardsPanel";
 import { parseCardSets } from "@/lib/cardSizes";
 import { eur, dec } from "@/lib/format";
-import RemoteImage from "@/components/RemoteImage";
-import { screenCover } from "@/lib/bggCover";
+import CoverImage from "@/components/CoverImage";
 import PageHeader from "@/components/PageHeader";
 
 export default async function GameDetailPage({
@@ -45,7 +44,6 @@ export default async function GameDetailPage({
     prisma.sleeve.findMany({ orderBy: { size: "asc" }, select: { id: true, size: true, label: true, quantity: true } }),
   ]);
   if (!game) notFound();
-  const cover = screenCover(game, "subject");
 
   let designers: string[] = [];
   try { designers = JSON.parse(game.designers ?? "[]"); } catch { designers = []; }
@@ -110,18 +108,13 @@ export default async function GameDetailPage({
 
       {/* BGG Hero card — always shown if there's any data to display */}
       <div className="card flex flex-col sm:flex-row gap-4 sm:gap-5">
-        {cover ? (
-          <RemoteImage eager
-            src={cover}
-            alt={game.name}
-            className="w-32 h-32 object-contain rounded flex-shrink-0 self-start"
-          />
-        ) : (
-          <div className="w-32 h-32 rounded flex-shrink-0 self-start flex items-center justify-center text-xs text-center"
-            style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", border: "1px dashed var(--border-light)" }}>
-            Nessuna copertina
-          </div>
-        )}
+        <CoverImage eager cover={game} size={128} alt={game.name} className="rounded flex-shrink-0 self-start"
+          fallback={
+            <div className="w-32 h-32 rounded flex-shrink-0 self-start flex items-center justify-center text-xs text-center"
+              style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-muted)", border: "1px dashed var(--border-light)" }}>
+              Nessuna copertina
+            </div>
+          } />
         <div className="flex-1 min-w-0 space-y-2">
           {designers.length > 0 && (
             <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>

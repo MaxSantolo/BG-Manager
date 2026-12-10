@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import { eur, dec } from "@/lib/format";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface GameSleeve {
   qty: number;
@@ -19,6 +19,7 @@ interface GameCardProps {
   status: string;
   insert: string;
   thumbnail: string | null;
+  image: string | null;
   bggRating: number | null;
   gameSleeves?: GameSleeve[];
   loans?: { id: number }[];
@@ -36,6 +37,7 @@ export default function GameCard({
   status,
   insert,
   thumbnail,
+  image,
   bggRating,
   gameSleeves,
   loans,
@@ -52,9 +54,7 @@ export default function GameCard({
         aria-label={name}
         className="absolute inset-0 rounded-[inherit]"
       />
-      {thumbnail && (
-        <RemoteImage src={thumbnail} alt="" className="w-16 h-16 object-contain rounded" />
-      )}
+      <CoverImage cover={{ thumbnail, image }} size={64} className="rounded" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-base truncate" style={{ color: "var(--text-primary)" }}>{name}</span>

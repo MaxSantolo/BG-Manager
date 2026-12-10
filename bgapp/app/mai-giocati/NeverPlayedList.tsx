@@ -6,12 +6,13 @@ import { Check, Loader2, MapPin } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { apiFetch } from "@/lib/fetchClient";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface Game {
   id: number;
   name: string;
   thumbnail: string | null;
+  image: string | null;
   status: string;
   type: string;
   location: string | null;
@@ -59,9 +60,7 @@ export default function NeverPlayedList({ initialGames }: { initialGames: Game[]
       <div className="flex flex-col gap-3">
         {games.map(g => (
           <div key={g.id} className="card p-3.5 flex items-center gap-3">
-            {g.thumbnail
-              ? <RemoteImage src={g.thumbnail} alt="" className="w-14 h-14 object-contain rounded flex-shrink-0" />
-              : <div className="w-14 h-14 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />}
+            <CoverImage cover={g} size={56} className="rounded flex-shrink-0" fallback="box" />
 
             <div className="flex-1 min-w-0">
               <Link href={`/collection/${g.id}?from=${encodeURIComponent("/mai-giocati")}`}

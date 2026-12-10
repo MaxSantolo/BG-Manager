@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Dice5, Users, Clock, Brain, Star, Loader2, RotateCcw, Info } from "lucide-react";
 import { dec } from "@/lib/format";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface Game {
   id: number;
   name: string;
   thumbnail: string | null;
+  image: string | null;
   bggId: number | null;
   bggRating: number | null;
   bggWeight: number | null;
@@ -211,9 +212,7 @@ export default function DecideTool() {
       {picked && (
         <div className="card flex items-center gap-4"
           style={{ border: "1px solid var(--accent)" }}>
-          {picked.thumbnail && (
-            <RemoteImage src={picked.thumbnail} alt="" className="w-20 h-20 object-contain rounded flex-shrink-0" />
-          )}
+          <CoverImage cover={picked} size={80} className="rounded flex-shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="eyebrow mb-0.5" style={{ color: "var(--accent-text)" }}>
               Stasera si gioca a
@@ -253,11 +252,7 @@ export default function DecideTool() {
             <Link key={g.id} href={`/collection/${g.id}`}
               className="card flex items-center gap-3 hover:opacity-80 transition-opacity"
               style={picked?.id === g.id ? { border: "1px solid var(--accent)" } : undefined}>
-              {g.thumbnail ? (
-                <RemoteImage src={g.thumbnail} alt="" className="w-12 h-12 object-contain rounded flex-shrink-0" />
-              ) : (
-                <div className="w-12 h-12 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-elevated)" }} />
-              )}
+              <CoverImage cover={g} size={48} className="rounded flex-shrink-0" fallback="box" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}>{g.name}</p>
                 <div className="flex items-center gap-2.5 mt-1 text-xs" style={{ color: "var(--text-muted)" }}>

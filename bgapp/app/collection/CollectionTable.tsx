@@ -11,7 +11,8 @@ import StatusBadge from "@/components/StatusBadge";
 import GameCard from "./GameCard";
 import { eur, dec } from "@/lib/format";
 import { useDownload } from "@/lib/useDownload";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
+import { hasCover } from "@/lib/bggCover";
 
 interface GameSleeve {
   qty: number;
@@ -28,6 +29,7 @@ interface Game {
   status: string;
   insert: string;
   thumbnail: string | null;
+  image: string | null;
   bggRating: number | null;
   gameSleeves?: GameSleeve[];
   loans?: { id: number }[];
@@ -35,6 +37,10 @@ interface Game {
 }
 
 const PAGE_SIZES = [20, 40, 100];
+// Larghezza di una tessera del muro di copertine per ogni passo della griglia; "auto" dove il browser la misura da sé.
+const WALL_SIZES = "auto, (min-width: 1760px) 174px, (min-width: 1280px) calc(12.5vw - 46px), "
+  + "(min-width: 1024px) calc(16.7vw - 58px), (min-width: 768px) calc(16.7vw - 15px), "
+  + "(min-width: 640px) calc(25vw - 17px), calc(33.4vw - 16px)";
 const SORT_OPTIONS = [
   { value: "name_asc",    label: "Nome A→Z" },
   { value: "name_desc",   label: "Nome Z→A" },
@@ -226,16 +232,17 @@ export default function CollectionTable({
         games.length === 0 ? (
           <div className="card text-center py-8" style={{ color: "var(--text-muted)" }}>Nessun gioco trovato</div>
         ) : (
-          // Muro di copertine: le miniature BGG, non le immagini piene (100 per pagina peserebbero megabyte).
+          // Muro di copertine: le tessere riempite, larghe 114–174 px secondo le colonne; il browser
+          // sceglie la misura da `sizes` (layout: padding 16/32, barra laterale 224 da lg, max 1536).
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8 gap-2 sm:gap-3">
             {games.map((g) => (
               <Link key={g.id} href={`/collection/${g.id}?from=${encodeURIComponent(fromUrl)}`} title={g.name}
                 className="group relative block aspect-square overflow-hidden rounded-lg"
                 style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)" }}>
-                {g.thumbnail ? (
+                {hasCover(g) ? (
                   <>
-                    <RemoteImage src={g.thumbnail} alt={g.name}
-                      className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />
+                    <CoverImage cover={g} size={174} fit="cover" sizes={WALL_SIZES} alt={g.name}
+                      className="w-full h-full transition-transform duration-200 group-hover:scale-105" />
                     {/* nome: sempre visibile al tocco, al passaggio del mouse dove il mouse c'è */}
                     {/* il padding sta fuori dal line-clamp, se no la terza riga spunta nel padding */}
                     <span className="absolute inset-x-0 bottom-0 px-1.5 pb-1 pt-5 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -302,9 +309,7 @@ export default function CollectionTable({
               <tr key={game.id}>
                 <td>
                   <div className="flex items-center gap-2">
-                    {game.thumbnail && (
-                      <RemoteImage src={game.thumbnail} alt="" className="w-8 h-8 object-contain rounded" />
-                    )}
+                    <CoverImage cover={game} size={32} className="rounded" />
                     <Link
                       href={`/collection/${game.id}?from=${encodeURIComponent(fromUrl)}`}
                       className="font-medium hover:underline"

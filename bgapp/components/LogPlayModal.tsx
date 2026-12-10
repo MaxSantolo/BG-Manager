@@ -9,7 +9,7 @@ import { asWinMode, type WinMode } from "@/lib/winner";
 import { useKeyedState } from "@/lib/useKeyedState";
 import { type PlayPlayer } from "./PlayerPicker";
 import PlayFields from "./PlayFields";
-import RemoteImage from "@/components/RemoteImage";
+import CoverImage from "@/components/CoverImage";
 
 interface Game {
   id: number;
@@ -268,9 +268,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                       /* A collection game is chosen — show it, with a way to change */
                       <div className="flex items-center gap-2 p-2 rounded-lg"
                         style={{ backgroundColor: "var(--bg-elevated)" }}>
-                        {selectedGame.thumbnail && (
-                          <RemoteImage src={selectedGame.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
-                        )}
+                        <CoverImage cover={selectedGame} size={32} className="rounded flex-shrink-0" />
                         <span className="flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                           {selectedGame.name}
                         </span>
@@ -323,9 +321,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                         {bggPicked ? (
                           <div className="flex items-center gap-2 p-2 rounded-lg"
                             style={{ backgroundColor: "var(--bg-elevated)" }}>
-                            {bggPicked.thumbnail && (
-                              <RemoteImage src={bggPicked.thumbnail} alt="" className="w-8 h-8 object-contain rounded flex-shrink-0" />
-                            )}
+                            <CoverImage cover={bggPicked} size={32} className="rounded flex-shrink-0" />
                             <span className="flex-1 text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                               {bggPicked.name}
                             </span>
@@ -363,9 +359,8 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                               <button key={g.id} type="button"
                                 onClick={() => { setGameId(g.id); setGameQuery(""); }}
                                 className="w-full text-left px-3 py-1.5 hover:bg-hover flex items-center gap-2">
-                                {g.thumbnail
-                                  ? <RemoteImage src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
-                                  : <div className="w-6 h-6 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-card)" }} />}
+                                <CoverImage cover={g} size={24} className="rounded flex-shrink-0"
+                                  fallback={<span className="block w-6 h-6 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-card)" }} />} />
                                 <span style={{ color: "var(--text-primary)" }}>{g.name}</span>
                               </button>
                             ))}

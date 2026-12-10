@@ -19,6 +19,7 @@ export default async function NeverPlayedPage() {
           id: g.id,
           name: g.name,
           thumbnail: g.thumbnail,
+          image: g.image,
           status: g.status,
           type: g.type,
           location: g.location ? g.location.name : null,
