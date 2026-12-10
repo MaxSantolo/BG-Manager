@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw, Loader2 } from "lucide-react";
 import { useToast } from "./Toast";
+import { syncChanges } from "@/lib/syncSummary";
+import type { CollectionSyncResult, PlaysSyncResult } from "@/lib/bggSync";
 
 /**
  * Manual full sync with BGG (collection + plays), forcing past the cooldown.
@@ -22,8 +24,8 @@ export default function SyncAllButton() {
       const timer = setTimeout(() => controller.abort(), 90000);
       let data: {
         skipped?: string; error?: string; writeProblem?: string | null;
-        games?: { imported: number; enriched: number; statusChanged: number; wishlistImported: number };
-        plays?: { imported: number };
+        games?: CollectionSyncResult;
+        plays?: PlaysSyncResult;
       } = {};
       try {
         const res = await fetch("/api/sync", {
@@ -41,11 +43,7 @@ export default function SyncAllButton() {
       if (data.skipped === "no-credentials") { show("Imposta prima username e password BGG.", "error"); return; }
       if (data.error) { show(`Sync BGG fallita: ${data.error}`, "error"); return; }
 
-      const parts: string[] = [];
-      if (data.games?.imported)        parts.push(`${data.games.imported} nuovi giochi`);
-      if (data.games?.statusChanged)   parts.push(`${data.games.statusChanged} stati`);
-      if (data.games?.wishlistImported)parts.push(`${data.games.wishlistImported} desiderata`);
-      if (data.plays?.imported)        parts.push(`${data.plays.imported} partite`);
+      const parts = syncChanges(data.games, data.plays);
       const summary = parts.length ? `Sincronizzato: ${parts.join(", ")}.` : "Tutto già aggiornato.";
       if (data.writeProblem) show(`${summary} ${data.writeProblem}`, "error");
       else show(summary);

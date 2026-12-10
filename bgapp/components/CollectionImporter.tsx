@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Loader2, X, CheckCircle, AlertCircle, CircleX, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/fetchClient";
+import { syncChanges } from "@/lib/syncSummary";
+import type { CollectionSyncResult } from "@/lib/bggSync";
 
 interface Props {
   initialUsername?: string;
@@ -33,10 +35,7 @@ export default function CollectionImporter({ initialUsername }: Props) {
     setStatus("loading");
     setMessage("Connessione a BGG… (può richiedere qualche secondo)");
     // The import runs the full collection sync — allow well past the server cap.
-    const res = await apiFetch<{
-      error?: string; imported?: number; statusChanged?: number;
-      wishlistImported?: number; enriched?: number;
-    }>("/api/games/import-bgg", {
+    const res = await apiFetch<Partial<CollectionSyncResult> & { error?: string }>("/api/games/import-bgg", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: u.trim(), password: p }),
@@ -67,11 +66,8 @@ export default function CollectionImporter({ initialUsername }: Props) {
       return;
     }
     setStatus("done");
-    const parts = [`${data.imported ?? 0} nuovi giochi importati`];
-    if ((data.statusChanged ?? 0) > 0) parts.push(`${data.statusChanged} stati aggiornati`);
-    if ((data.wishlistImported ?? 0) > 0) parts.push(`${data.wishlistImported} aggiunti ai desiderata`);
-    if ((data.enriched ?? 0) > 0) parts.push(`${data.enriched} aggiornati da BGG`);
-    setMessage(parts.join(", ") + ".");
+    const parts = syncChanges(data);
+    setMessage(parts.length ? `Importato: ${parts.join(", ")}.` : "Tutto già aggiornato.");
   }
 
   function startClick() {

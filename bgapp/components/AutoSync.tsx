@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { useToast } from "./Toast";
+import { syncChanges } from "@/lib/syncSummary";
 
 /** Once per browser session — a fresh tab / PWA launch counts as an app start. */
 const SESSION_KEY = "bgm_autosync_done";
@@ -45,17 +46,10 @@ export default function AutoSync() {
         // not keep quiet, or the user learns it from an unpublished change.
         if (data.writeProblem) show(data.writeProblem, "error");
 
-        const changed = (data.games?.imported ?? 0) + (data.games?.enriched ?? 0)
-          + (data.games?.statusChanged ?? 0) + (data.games?.wishlistImported ?? 0)
-          + (data.plays?.imported ?? 0);
-        if (changed > 0) {
+        const parts = syncChanges(data.games, data.plays);
+        if (parts.length > 0) {
           router.refresh();
-          const parts: string[] = [];
-          if (data.games?.imported)      parts.push(`${data.games.imported} nuovi giochi`);
-          if (data.games?.statusChanged) parts.push(`${data.games.statusChanged} stati aggiornati`);
-          if (data.games?.wishlistImported) parts.push(`${data.games.wishlistImported} in desiderata`);
-          if (data.plays?.imported)      parts.push(`${data.plays.imported} partite`);
-          show(parts.length ? `Aggiornato da BGG: ${parts.join(", ")}` : "Collezione aggiornata da BGG");
+          show(`Aggiornato da BGG: ${parts.join(", ")}.`);
         }
       } catch {
         // Offline or aborted — auto-sync stays silent, the manual button reports properly.
