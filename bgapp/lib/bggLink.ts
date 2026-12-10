@@ -25,23 +25,23 @@ export function parseBggId(raw: unknown): { ok: true; bggId: number | null } | (
 /**
  * Does `bggId` name a BGG thing of a linkable type? Fails closed: when BGG
  * can't answer, the link is refused (503) rather than stored unverified.
+ * When it does, `bggType` is BGG's type, for lib/types.gameTypeFromBgg.
  */
-export async function verifyBggType(bggId: number): Promise<BggLinkRefusal | null> {
+export async function verifyBggType(
+  bggId: number,
+): Promise<{ ok: true; bggType: string } | ({ ok: false } & BggLinkRefusal)> {
   let thing;
   try {
     thing = await lookupBggGame(bggId);
   } catch (err) {
     if (!(err instanceof BggUnavailableError)) throw err;
-    return { status: 503, body: { error: `BGG non risponde, non posso verificare il gioco #${bggId}. Riprova tra poco.` } };
+    return refuse(503, `BGG non risponde, non posso verificare il gioco #${bggId}. Riprova tra poco.`);
   }
-  if (!thing) return { status: 400, body: { error: `Su BGG non esiste nessun oggetto #${bggId}.` } };
+  if (!thing) return refuse(400, `Su BGG non esiste nessun oggetto #${bggId}.`);
   if (!LINKABLE_BGG_TYPES.includes(thing.bggType)) {
-    return {
-      status: 400,
-      body: { error: `Su BGG #${bggId} è «${thing.name}», un oggetto di tipo ${thing.bggType}: si collegano solo giochi da tavolo ed espansioni.` },
-    };
+    return refuse(400, `Su BGG #${bggId} è «${thing.name}», un oggetto di tipo ${thing.bggType}: si collegano solo giochi da tavolo ed espansioni.`);
   }
-  return null;
+  return { ok: true, bggType: thing.bggType };
 }
 
 /**
@@ -60,9 +60,8 @@ export async function checkBggLink(
   const conflict = await findBggConflict(parsed.bggId, opts.ignore);
   if (conflict) return { ok: false, status: 409, body: { error: "duplicate", existing: conflict } };
 
-  const refusal = await verifyBggType(parsed.bggId);
-  if (refusal) return { ok: false, ...refusal };
-  return parsed;
+  const verified = await verifyBggType(parsed.bggId);
+  return verified.ok ? parsed : verified;
 }
 
 function refuse(status: number, error: string): { ok: false } & BggLinkRefusal {

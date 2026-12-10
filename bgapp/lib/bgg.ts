@@ -1,4 +1,5 @@
 import { decodeHTMLStrict, decodeXML } from "entities";
+import { BGG_EXPANSION } from "@/lib/types";
 
 export interface BggSearchResult {
   id: number;
@@ -34,7 +35,7 @@ const BGG_BASE = "https://boardgamegeek.com/xmlapi2";
  * (an RPG item, a video game) is invisible to the sync and its BGG entry
  * can't be reconciled, so lib/bggLink refuses it on every write.
  */
-export const LINKABLE_BGG_TYPES: readonly string[] = ["boardgame", "boardgameexpansion"];
+export const LINKABLE_BGG_TYPES: readonly string[] = ["boardgame", BGG_EXPANSION];
 
 /** BGG could not answer (HTTP error, rate limit, network): not the same as "no such id". */
 export class BggUnavailableError extends Error {}

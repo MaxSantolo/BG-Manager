@@ -8,6 +8,7 @@ import { parsePlaysXml, bggPlayIdentity, localPlayIdentity, type BggPlay } from 
 import { pushPendingGames, pushPendingPlays, type PushBudget } from "@/lib/bggOutbox";
 import { pickCollectionEntry } from "@/lib/bggCollection";
 import { bggPictureId } from "@/lib/bggCover";
+import { BGG_EXPANSION, gameTypeFromBgg } from "@/lib/types";
 
 /**
  * Reads are authenticated with the BGG API key. The session cookie is only
@@ -43,6 +44,8 @@ export async function bggSession(username: string, password: string): Promise<st
 interface BggCollectionGame {
   bggId: number;
   collId: number | null;
+  /** BGG's own type, "boardgame" or BGG_EXPANSION: what gameTypeFromBgg reads. */
+  bggType: string;
   name: string;
   yearPublished: number | null;
   thumbnail: string | null;
@@ -60,7 +63,8 @@ function fixUrl(url: string | null): string | null {
   return url.startsWith("//") ? `https:${url}` : url;
 }
 
-function parseCollectionXml(xml: string, config: StatusDef[]): BggCollectionGame[] {
+/** `expansionIds`: the items of the subtype-filtered request, the only source of the type. */
+function parseCollectionXml(xml: string, config: StatusDef[], expansionIds: Set<number>): BggCollectionGame[] {
   const games: BggCollectionGame[] = [];
   const itemRegex = /<item\s((?:[^>"]|"[^"]*")*?)>([\s\S]*?)<\/item>/g;
   let m: RegExpExecArray | null;
@@ -105,6 +109,7 @@ function parseCollectionXml(xml: string, config: StatusDef[]): BggCollectionGame
 
     games.push({
       bggId, collId, name, yearPublished, thumbnail, image, bggRating,
+      bggType: expansionIds.has(bggId) ? BGG_EXPANSION : "boardgame",
       minPlayers, maxPlayers, playTime,
       status,
       wishlistPriority: wlPriority,
@@ -173,12 +178,12 @@ export async function syncCollection(
   // Falling back to an empty set typed every new expansion "Base", and the
   // reconcile never rewrites the type of an existing row (it may be a manual
   // "Base + Espansione"), so the mistake stayed.
-  const expXml = await fetchCollectionXml(`${base}&subtype=boardgameexpansion`, cookie, signal);
+  const expXml = await fetchCollectionXml(`${base}&subtype=${BGG_EXPANSION}`, cookie, signal);
   const expansionIds = new Set(
     [...expXml.matchAll(/\bobjectid="(\d+)"/g)].map(m => parseInt(m[1]))
   );
 
-  const parsed    = parseCollectionXml(xml, statusConfig);
+  const parsed    = parseCollectionXml(xml, statusConfig, expansionIds);
   const bggGames  = parsed.filter(g => g.status !== null);
   const wishlist  = parsed.filter(g => g.wishlistPriority !== null);
 
@@ -249,7 +254,7 @@ export async function syncCollection(
           bggId:        g.bggId,
           bggCollId:    g.collId,
           name:         g.name,
-          type:         expansionIds.has(g.bggId) ? "Espansione" : "Base",
+          type:         gameTypeFromBgg(g.bggType),
           status:       g.status!,
           thumbnail:    g.thumbnail,
           image:        g.image,
@@ -271,7 +276,7 @@ export async function syncCollection(
     }
   }
 
-  const wishlistImported = await syncWishlist(wishlist, expansionIds, signal);
+  const wishlistImported = await syncWishlist(wishlist, signal);
 
   return { imported, enriched, statusChanged, wishlistImported, total: chosen.length, duplicates };
 }
@@ -281,7 +286,7 @@ export async function syncCollection(
  * local entry, because the app's wishlist is also maintained by hand and BGG
  * has no idea about the rows you added here.
  */
-async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number>, signal?: AbortSignal): Promise<number> {
+async function syncWishlist(items: BggCollectionGame[], signal?: AbortSignal): Promise<number> {
   if (items.length === 0) return 0;
 
   const ids = items.map(g => g.bggId);
@@ -303,7 +308,7 @@ async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number
         data: {
           bggId:        g.bggId,
           name:         g.name,
-          type:         expansionIds.has(g.bggId) ? "Espansione" : "Base",
+          type:         gameTypeFromBgg(g.bggType),
           desirability: 6 - (g.wishlistPriority ?? 3),
           thumbnail:    g.thumbnail,
           image:        g.image,

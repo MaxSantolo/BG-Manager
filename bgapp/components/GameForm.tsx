@@ -13,7 +13,7 @@ import { useToast } from "@/components/Toast";
 import type { BggGameDetail } from "@/lib/bgg";
 import { apiFetch } from "@/lib/fetchClient";
 import { useStatuses } from "@/components/StatusProvider";
-import { GAME_TYPES, INSERT_OPTIONS } from "@/lib/types";
+import { GAME_TYPES, INSERT_OPTIONS, gameTypeFromBgg } from "@/lib/types";
 import { WIN_MODES, asWinMode } from "@/lib/winner";
 import BaseGamePicker, { type BaseGame } from "@/components/BaseGamePicker";
 import SourceSelect, { type Source } from "@/components/PreorderSourceSelect";
@@ -156,6 +156,14 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
     if (game.maxPlayers)   setMaxPlayers(String(game.maxPlayers));
     if (game.playTime)     setPlayTime(String(game.playTime));
     if (game.yearPublished) setYearPublished(String(game.yearPublished));
+  }
+
+  // A BGG game just picked: its type comes from BGG, and stays editable here.
+  // Not in applyBggData, which "Aggiorna" also runs: that one must keep a
+  // type chosen by hand ("Base + Espansione").
+  function pickBggGame(game: BggGameDetail) {
+    applyBggData(game);
+    setType(gameTypeFromBgg(game.bggType));
   }
 
   function clearBgg() {
@@ -359,7 +367,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
         </div>
 
         <BggSearch
-          onSelect={applyBggData}
+          onSelect={pickBggGame}
           selectedName={bggSelected && name ? name : undefined}
           onClear={clearBgg}
           onUseAsName={(n) => { setName(n); setBggId(null); setBggSelected(false); }}
