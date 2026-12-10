@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Pencil, Trash2, Check, X, Loader2, MapPin, Merge, Archive, Plus, Truck, type LucideIcon } from "lucide-react";
-import { Avatar } from "@/components/PlayerPicker";
+import Avatar from "@/components/Avatar";
 import { apiFetch } from "@/lib/fetchClient";
 import RemoteImage from "@/components/RemoteImage";
 

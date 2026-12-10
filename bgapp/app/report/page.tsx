@@ -1,6 +1,6 @@
-import { FileImage } from "lucide-react";
 import ReportTool, { type Preset } from "./ReportTool";
 import { APP_TZ, todayInput } from "@/lib/dates";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -27,17 +27,8 @@ export default function ReportPage() {
   const ranges = presets();
   return (
     <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <FileImage size={20} style={{ color: "var(--accent-text)" }} />
-          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
-            Report partite
-          </h1>
-        </div>
-        <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-          Scegli un periodo e scarica un&apos;immagine dei giochi giocati: collage, griglia o classifica, larga, quadrata o per le storie.
-        </p>
-      </div>
+      <PageHeader page="/report" title="Report partite"
+        subtitle={<>Scegli un periodo e scarica un&apos;immagine dei giochi giocati: collage, griglia o classifica, larga, quadrata o per le storie.</>} />
       <ReportTool presets={ranges} />
     </div>
   );

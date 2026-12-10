@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { BookOpen } from "lucide-react";
 import AllLoans from "./AllLoans";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -22,10 +22,7 @@ export default async function LoansPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <BookOpen size={20} style={{ color: "var(--accent-text)" }} />
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Prestiti</h1>
-      </div>
+      <PageHeader page="/prestiti" />
       <AllLoans initialLoans={serialised} />
     </div>
   );

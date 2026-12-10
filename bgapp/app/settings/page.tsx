@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { Settings } from "lucide-react";
 import SettingsForm from "./SettingsForm";
 import StatusConfigEditor from "./StatusConfigEditor";
 import CollectionStartForm from "./CollectionStartForm";
 import { dayInput } from "@/lib/dates";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +19,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Settings size={20} style={{ color: "var(--text-muted)" }} />
-        <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Impostazioni</h1>
-      </div>
+      <PageHeader page="/settings" />
       <SettingsForm
         initialUsername={settings?.bggUsername ?? ""}
         initialHasPassword={!!settings?.bggPassword?.trim()}

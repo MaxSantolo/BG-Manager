@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { HandCoins } from "lucide-react";
 import SoldList from "./SoldList";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -14,15 +14,9 @@ export default async function SoldPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="flex items-center gap-2">
-          <HandCoins size={20} style={{ color: "var(--accent-text)" }} />
-          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Venduti</h1>
-        </div>
-        <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
+      <PageHeader page="/venduti" subtitle={<>
           I giochi che hai venduto. Non compaiono in Collezione e non contano nel totale dei giochi.
-        </p>
-      </div>
+        </>} />
       <SoldList games={games.map((g) => ({ ...g, saleDate: g.saleDate ? g.saleDate.toISOString() : null }))} />
     </div>
   );

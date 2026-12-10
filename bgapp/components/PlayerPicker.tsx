@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Plus, Trash2, X, Loader2, UserPlus, AlertCircle } from "lucide-react";
 import { autoWinFlags, TEAMS, type WinMode } from "@/lib/winner";
-import RemoteImage from "@/components/RemoteImage";
+import Avatar from "@/components/Avatar";
 
 export interface PlayPlayer {
   name: string;
@@ -46,41 +46,6 @@ export function IncompleteToggle({ checked, onChange }: { checked: boolean; onCh
         </span>
       </span>
     </label>
-  );
-}
-
-/** Deterministic tint per name, so anonymous players still read as distinct. */
-function initialsColor(name: string): string {
-  const palette = ["#2563a8", "#8b1a1a", "#1e3a5f", "#8a6406", "#4a5d3a", "#5c3a5d"];
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997;
-  return palette[h % palette.length];
-}
-
-function initials(name: string): string {
-  return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("");
-}
-
-export function Avatar({ name, url, size = 26 }: { name: string; url?: string | null; size?: number }) {
-  if (url) {
-    return (
-      <RemoteImage src={url} alt="" width={size} height={size}
-        className="rounded-full object-cover flex-shrink-0"
-        style={{ width: size, height: size }} />
-    );
-  }
-  return (
-    <div className="rounded-full flex items-center justify-center flex-shrink-0 font-semibold"
-      style={{
-        width: size, height: size,
-        backgroundColor: initialsColor(name || "?"),
-        // Tinte fisse, uguali in ogni tema: il testo sopra è fisso anche lui
-        // (bianco >= 4.5:1 su tutte e sei).
-        color: "#fff",
-        fontSize: size * 0.4,
-      }}>
-      {initials(name) || "?"}
-    </div>
   );
 }
 

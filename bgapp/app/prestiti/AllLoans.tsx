@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useToast } from "@/components/Toast";
-import { Avatar } from "@/components/PlayerPicker";
+import Avatar from "@/components/Avatar";
 import { apiFetch } from "@/lib/fetchClient";
 import RemoteImage from "@/components/RemoteImage";
 

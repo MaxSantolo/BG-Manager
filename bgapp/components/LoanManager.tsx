@@ -4,7 +4,7 @@ import { formatDayNum, todayInput } from "@/lib/dates";
 import { useEffect, useRef, useState } from "react";
 import { Plus, RotateCcw, Trash2, BookOpen } from "lucide-react";
 import { useToast } from "./Toast";
-import { Avatar } from "./PlayerPicker";
+import Avatar from "./Avatar";
 import { apiFetch } from "@/lib/fetchClient";
 
 interface Loan {

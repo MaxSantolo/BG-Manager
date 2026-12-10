@@ -5,6 +5,7 @@ import CollectionTable from "./CollectionTable";
 import EnrichButton from "./EnrichButton";
 import CollectionImporter from "@/components/CollectionImporter";
 import { OUT_OF_COLLECTION } from "@/lib/status";
+import PageHeader from "@/components/PageHeader";
 
 interface SearchParams {
   search?: string;
@@ -74,16 +75,8 @@ export default async function CollectionPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
-            Collezione
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-            {total} giochi
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <PageHeader page="/collection" subtitle={`${total} giochi`}
+        actions={<>
           {unenriched > 0 && <EnrichButton />}
           <CollectionImporter
             initialUsername={settings?.bggUsername ?? ""}
@@ -91,8 +84,7 @@ export default async function CollectionPage({
           <Link href="/collection/new" className="btn-primary">
             <Plus size={15} /> Aggiungi
           </Link>
-        </div>
-      </div>
+        </>} />
 
       <CollectionTable
         games={games as never}

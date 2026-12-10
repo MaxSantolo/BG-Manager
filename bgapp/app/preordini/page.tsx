@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { Truck } from "lucide-react";
 import PreordersList from "./PreordersList";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -20,15 +20,9 @@ export default async function PreordersPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <div className="flex items-center gap-2">
-          <Truck size={20} style={{ color: "var(--accent-text)" }} />
-          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Preordini</h1>
-        </div>
-        <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
+      <PageHeader page="/preordini" subtitle={<>
           Giochi ordinati ma non ancora in casa. Quando arrivano, segnali &laquo;Arrivato&raquo;: passano in Collezione.
-        </p>
-      </div>
+        </>} />
       <PreordersList
         initialGames={games.map((g) => ({ ...g, preorderEta: g.preorderEta ? g.preorderEta.toISOString() : null }))}
         initialSources={sources}

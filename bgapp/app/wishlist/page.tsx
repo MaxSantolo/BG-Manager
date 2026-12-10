@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus, Star } from "lucide-react";
 import { GAME_TYPES } from "@/lib/types";
 import RemoteImage from "@/components/RemoteImage";
+import PageHeader from "@/components/PageHeader";
 
 interface SearchParams {
   search?: string;
@@ -27,19 +28,8 @@ export default async function WishlistPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
-            Lista Desiderata
-          </h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-            {games.length} giochi
-          </p>
-        </div>
-        <Link href="/wishlist/new" className="btn-primary">
-          <Plus size={15} /> Aggiungi
-        </Link>
-      </div>
+      <PageHeader page="/wishlist" title="Lista Desiderata" subtitle={`${games.length} giochi`}
+        actions={<Link href="/wishlist/new" className="btn-primary"><Plus size={15} /> Aggiungi</Link>} />
 
       {/* Filters */}
       <form method="get" className="card flex flex-wrap gap-3 items-center py-3">

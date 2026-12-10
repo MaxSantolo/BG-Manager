@@ -13,6 +13,7 @@ import { parsePlayers } from "@/lib/playPlayers";
 import { APP_TZ, dayInput, formatDay, formatDayNum, todayInput } from "@/lib/dates";
 import { eur, eurRound, dec } from "@/lib/format";
 import RemoteImage from "@/components/RemoteImage";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -128,16 +129,9 @@ export default async function Home() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>BG Manager</h1>
-          <p className="text-sm mt-1 first-letter:uppercase" style={{ color: "var(--text-muted)" }}>{todayLong}</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <RandomPicker />
-          <SyncAllButton />
-        </div>
-      </div>
+      <PageHeader page="/" title="BG Manager"
+        subtitle={todayLong.charAt(0).toUpperCase() + todayLong.slice(1)}
+        actions={<><RandomPicker /><SyncAllButton /></>} />
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

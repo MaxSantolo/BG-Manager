@@ -2,12 +2,12 @@ import { prisma } from "@/lib/prisma";
 import { APP_TZ, parseDayInput, todayInput } from "@/lib/dates";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import Link from "next/link";
-import { ChevronLeft, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import GameForm from "@/components/GameForm";
 import { parseStatusConfig } from "@/lib/status";
 import { isUniqueViolation } from "@/lib/dupCheck";
 import { pushGame } from "@/lib/bggOutbox";
+import PageHeader from "@/components/PageHeader";
 
 // The "Acquistato!" server action pushes to BGG (lib/bggOutbox): same budget as the API routes.
 export const maxDuration = 60;
@@ -100,14 +100,7 @@ export default async function WishlistDetailPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link href="/wishlist" className="btn-ghost p-1.5">
-          <ChevronLeft size={18} style={{ color: "var(--text-secondary)" }} />
-        </Link>
-        <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
-          {game.name}
-        </h1>
-      </div>
+      <PageHeader back="/wishlist" title={game.name} />
 
       {/* Acquisto rapido */}
       <div className="card space-y-3" style={{ borderLeft: "3px solid var(--accent)" }}>

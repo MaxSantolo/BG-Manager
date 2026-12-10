@@ -5,38 +5,18 @@ import Link from "next/link";
 import { ArrowLeftRight, Flame, Swords } from "lucide-react";
 import { formatDay } from "@/lib/dates";
 import { headToHead, type PlayerStats, type RivalPlay } from "@/lib/rivals";
+import Avatar, { playerHue } from "@/components/Avatar";
 
 /** Sotto questa soglia di partite niente scheda: finiscono tra gli occasionali. */
 const REGULAR = 3;
 
-function initials(name: string) {
-  const w = name.replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
-  return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 1)).toUpperCase();
-}
-function hue(name: string) {
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return h;
-}
-
-function Avatar({ name, size = 40 }: { name: string; size?: number }) {
-  return (
-    <span className="inline-flex items-center justify-center rounded-full font-semibold flex-shrink-0 select-none"
-      style={{
-        width: size, height: size, fontSize: size * 0.38,
-        backgroundColor: `hsl(${hue(name)} 42% 30%)`, color: `hsl(${hue(name)} 70% 88%)`,
-        boxShadow: `inset 0 0 0 1px hsl(${hue(name)} 45% 45% / 0.6)`,
-      }} aria-hidden>
-      {initials(name)}
-    </span>
-  );
-}
-
 const pct = (w: number, c: number) => (c > 0 ? Math.round((w / c) * 100) : 0);
 const volte = (n: number) => (n === 1 ? "1 volta" : `${n} volte`);
 
-export default function RivalsView({ plays, stats, initialA, initialB }: {
+export default function RivalsView({ plays, stats, initialA, initialB, avatars }: {
   plays: RivalPlay[]; stats: PlayerStats[]; initialA: string; initialB: string;
+  /** Foto BGG per nome (canonico), dove c'è. */
+  avatars: Record<string, string>;
 }) {
   const [pair, setPair] = useState({ a: initialA, b: initialB });
   const [allGames, setAllGames] = useState(false);
@@ -87,7 +67,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
             accanto al punteggio diventavano troppo stretti per leggere il nome. */}
         <div className="space-y-3">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-            <div className="justify-self-start"><Avatar name={pair.a} size={48} /></div>
+            <div className="justify-self-start"><Avatar name={pair.a} url={avatars[pair.a]} size={48} /></div>
             <div className="flex flex-col items-center gap-1 px-1">
               <p className="text-3xl sm:text-4xl font-bold tabular-nums whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
                 <span style={{ color: h.aWins > h.bWins ? "var(--accent-text)" : undefined }}>{h.aWins}</span>
@@ -99,7 +79,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
                 <ArrowLeftRight size={12} /> scambia
               </button>
             </div>
-            <div className="justify-self-end"><Avatar name={pair.b} size={48} /></div>
+            <div className="justify-self-end"><Avatar name={pair.b} url={avatars[pair.b]} size={48} /></div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {select("a")}
@@ -116,8 +96,8 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
             {decided > 0 && (
               <div className="h-2.5 rounded-full overflow-hidden flex" style={{ backgroundColor: "var(--bg-input)" }}
                 role="img" aria-label={`${pair.a} ${h.aWins}, ${pair.b} ${h.bWins}`}>
-                <div style={{ width: `${(h.aWins / decided) * 100}%`, backgroundColor: `hsl(${hue(pair.a)} 55% 55%)` }} />
-                <div style={{ width: `${(h.bWins / decided) * 100}%`, backgroundColor: `hsl(${hue(pair.b)} 55% 55%)` }} />
+                <div style={{ width: `${(h.aWins / decided) * 100}%`, backgroundColor: `hsl(${playerHue(pair.a)} 55% 55%)` }} />
+                <div style={{ width: `${(h.bWins / decided) * 100}%`, backgroundColor: `hsl(${playerHue(pair.b)} 55% 55%)` }} />
               </div>
             )}
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-center" style={{ color: "var(--text-muted)" }}>
@@ -178,7 +158,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
         {regulars.map((s) => (
           <div key={s.name} className="card space-y-3">
             <div className="flex items-center gap-3">
-              <Avatar name={s.name} />
+              <Avatar name={s.name} url={avatars[s.name]} size={40} />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold truncate" style={{ color: "var(--text-primary)" }}>{s.name}</p>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
@@ -226,7 +206,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
                 className="inline-flex items-center gap-2 rounded-full pl-1 pr-3 py-1 text-xs"
                 style={{ backgroundColor: "var(--bg-input)", color: "var(--text-secondary)" }}
                 title={`Confronta ${s.name}`}>
-                <Avatar name={s.name} size={22} /> {s.name} <span style={{ color: "var(--text-muted)" }}>{s.plays}</span>
+                <Avatar name={s.name} url={avatars[s.name]} size={22} /> {s.name} <span style={{ color: "var(--text-muted)" }}>{s.plays}</span>
               </button>
             ))}
           </div>

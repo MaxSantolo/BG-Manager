@@ -10,6 +10,7 @@ import LogPlayModal from "@/components/LogPlayModal";
 import EditPlayModal from "@/components/EditPlayModal";
 import Link from "next/link";
 import { FileImage } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -72,14 +73,8 @@ export default async function PlaysPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Partite</h1>
-          <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
-            Storico importato da BoardGameGeek
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
+      <PageHeader page="/plays" subtitle="Storico importato da BoardGameGeek"
+        actions={<>
           <LogPlayModal
             games={collectionGamesForLog}
             bggUsername={settings?.bggUsername ?? ""}
@@ -90,8 +85,7 @@ export default async function PlaysPage() {
           <PlaysImporter
             initialUsername={settings?.bggUsername ?? ""}
           />
-        </div>
-      </div>
+        </>} />
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

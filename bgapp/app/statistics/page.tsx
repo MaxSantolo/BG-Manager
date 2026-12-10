@@ -8,6 +8,7 @@ import CostPerPlay from "./CostPerPlay";
 import Taste from "./Taste";
 import { EXPANSION_TYPE } from "@/lib/expansion";
 import { playGameRef, gameIdsByBggId } from "@/lib/playCounts";
+import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -131,7 +132,7 @@ export default async function StatisticsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>Statistiche</h1>
+      <PageHeader page="/statistics" />
 
       <StatCards
         collection={{

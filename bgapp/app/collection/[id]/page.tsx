@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDay } from "@/lib/dates";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, ExternalLink, Star, Trophy, Clock, MapPin, Puzzle } from "lucide-react";
+import { ExternalLink, Star, Trophy, Clock, MapPin, Puzzle } from "lucide-react";
 import GameForm from "@/components/GameForm";
 import LoanManager from "@/components/LoanManager";
 import LogPlayModal from "@/components/LogPlayModal";
@@ -14,6 +14,7 @@ import { parseCardSets } from "@/lib/cardSizes";
 import { eur, dec } from "@/lib/format";
 import RemoteImage from "@/components/RemoteImage";
 import { screenCover } from "@/lib/bggCover";
+import PageHeader from "@/components/PageHeader";
 
 export default async function GameDetailPage({
   params,
@@ -53,15 +54,7 @@ export default async function GameDetailPage({
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex items-start gap-3">
-        <Link href={returnUrl} className="btn-ghost p-1.5 mt-0.5">
-          <ChevronLeft size={18} style={{ color: "var(--text-secondary)" }} />
-        </Link>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-xl font-bold leading-tight" style={{ color: "var(--text-primary)" }}>
-            {game.name}
-          </h1>
+      <PageHeader back={returnUrl} title={game.name}>
           <div className="flex flex-wrap items-center gap-2 mt-1.5">
             <StatusBadge status={game.status} />
             {game.loans.some(l => !l.returned) && (
@@ -113,8 +106,7 @@ export default async function GameDetailPage({
               </span>
             </p>
           )}
-        </div>
-      </div>
+      </PageHeader>
 
       {/* BGG Hero card — always shown if there's any data to display */}
       <div className="card flex flex-col sm:flex-row gap-4 sm:gap-5">

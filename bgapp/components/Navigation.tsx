@@ -2,57 +2,39 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Library, Heart, BarChart3, BookOpen, Package, LogOut, Menu, Dice5, Trophy,
-  Settings, Users, Sparkles, Truck, HandCoins, Swords, House, X, type LucideIcon,
-} from "lucide-react";
+import { LogOut, Menu, Dice5, X, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import ThemeSwitch, { applyTheme } from "./ThemeSwitch";
 import type { Theme } from "@/lib/theme";
+import { PAGES, type PageHref } from "@/lib/pages";
 
 interface Item { href: string; label: string; icon: LucideIcon; children?: Item[] }
 
 /**
  * Voci raggruppate per senso. Preordini e Venduti stanno sotto Collezione: sono
  * le tre parti dei tuoi giochi (in casa, in arrivo, andati). Un'unica struttura
- * per la barra laterale (desktop) e il menu a scomparsa (mobile).
+ * per la barra laterale (desktop) e il menu a scomparsa (mobile). Nome e icona
+ * vengono da lib/pages: gli stessi della testata di ogni pagina.
  */
+const item = (href: PageHref, children?: Item[]): Item => ({ href, ...PAGES[href], children });
+
 const GROUPS: { label: string; items: Item[] }[] = [
   {
     label: "I miei giochi",
-    items: [
-      {
-        href: "/collection", label: "Collezione", icon: Library,
-        children: [
-          { href: "/preordini", label: "Preordini", icon: Truck },
-          { href: "/venduti", label: "Venduti", icon: HandCoins },
-        ],
-      },
-      { href: "/wishlist", label: "Desiderata", icon: Heart },
-      { href: "/prestiti", label: "Prestiti", icon: BookOpen },
-    ],
+    items: [item("/collection", [item("/preordini"), item("/venduti")]), item("/wishlist"), item("/prestiti")],
   },
   {
     label: "Si gioca",
-    items: [
-      { href: "/decide", label: "Cosa giochiamo", icon: Dice5 },
-      { href: "/plays", label: "Partite", icon: Trophy },
-      { href: "/mai-giocati", label: "Mai giocati", icon: Sparkles },
-      { href: "/rivali", label: "Rivali", icon: Swords },
-    ],
+    items: [item("/decide"), item("/plays"), item("/mai-giocati"), item("/rivali")],
   },
   {
     label: "Strumenti",
-    items: [
-      { href: "/statistics", label: "Statistiche", icon: BarChart3 },
-      { href: "/rubrica", label: "Rubrica", icon: Users },
-      { href: "/sleeves", label: "Bustine", icon: Package },
-    ],
+    items: [item("/statistics"), item("/rubrica"), item("/sleeves")],
   },
 ];
 
 /** Fuori dai gruppi, in cima: prima si raggiungeva solo dal logo, e non lo trovava nessuno. */
-const HOME: Item = { href: "/", label: "Home", icon: House };
+const HOME = item("/");
 
 /** Attiva sulla pagina stessa e sulle sue sottopagine (/collection/123), non sui prefissi casuali. */
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -119,7 +101,7 @@ function FooterLinks({ pathname, onNavigate, onLogout, theme, onTheme }: {
   return (
     <div className="space-y-0.5 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
       <div className="px-1 pb-2"><ThemeSwitch value={theme} onChange={onTheme} /></div>
-      <NavLink item={{ href: "/settings", label: "Impostazioni", icon: Settings }} pathname={pathname} onNavigate={onNavigate} />
+      <NavLink item={item("/settings")} pathname={pathname} onNavigate={onNavigate} />
       <button type="button" onClick={onLogout}
         className="w-full flex items-center justify-start gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium btn-ghost"
         style={{ color: "var(--text-muted)" }}>
