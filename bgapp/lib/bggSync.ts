@@ -44,7 +44,6 @@ interface BggCollectionGame {
   bggId: number;
   collId: number | null;
   name: string;
-  subtype: string;
   yearPublished: number | null;
   thumbnail: string | null;
   image: string | null;
@@ -61,12 +60,6 @@ function fixUrl(url: string | null): string | null {
   return url.startsWith("//") ? `https:${url}` : url;
 }
 
-function subtypeToType(subtype: string): string {
-  if (subtype === "boardgameexpansion") return "Espansione";
-  if (subtype === "boardgameaccessory")  return "Accessorio";
-  return "Base";
-}
-
 function parseCollectionXml(xml: string, config: StatusDef[]): BggCollectionGame[] {
   const games: BggCollectionGame[] = [];
   const itemRegex = /<item\s((?:[^>"]|"[^"]*")*?)>([\s\S]*?)<\/item>/g;
@@ -80,7 +73,6 @@ function parseCollectionXml(xml: string, config: StatusDef[]): BggCollectionGame
 
     const bggId   = parseInt(attrs.match(/\bobjectid="(\d+)"/)?.[1] ?? "0");
     const collId  = parseInt(attrs.match(/\bcollid="(\d+)"/)?.[1] ?? "0") || null;
-    const subtype = attrs.match(/\bsubtype="([^"]+)"/)?.[1] ?? "boardgame";
     if (!bggId) continue;
 
     const name = decodeXmlEntities(body.match(/<name[^>]*sortindex[^>]*>([^<]+)<\/name>/)?.[1]?.trim() ?? "");
@@ -112,7 +104,7 @@ function parseCollectionXml(xml: string, config: StatusDef[]): BggCollectionGame
     const bggRating     = parseFloat(body.match(/<average\s+value="([^"]+)"/)?.[1] ?? "0") || null;
 
     games.push({
-      bggId, collId, name, subtype, yearPublished, thumbnail, image, bggRating,
+      bggId, collId, name, yearPublished, thumbnail, image, bggRating,
       minPlayers, maxPlayers, playTime,
       status,
       wishlistPriority: wlPriority,
@@ -169,11 +161,14 @@ export async function syncCollection(
 
   // No status filter: BGG ANDs them, so we pull the whole collection and keep
   // the items whose flags map to a status (own / prevowned / fortrade).
+  // subtype=boardgame is this import's type gate, as lib/bggLink is the routes':
+  // base games and expansions only, never rpgitem/videogame/accessory. It is
+  // BGG's default, spelled out so the rule lives here and not in BGG.
   const snapshotAt = new Date();
-  const xml = await fetchCollectionXml(base, cookie, signal);
+  const xml = await fetchCollectionXml(`${base}&subtype=boardgame`, cookie, signal);
 
-  // The unfiltered response tags every item subtype="boardgame", so expansions
-  // are only identifiable via a second, subtype-filtered request. Non-fatal:
+  // That response tags every item subtype="boardgame", expansions included, so
+  // they are only identifiable via a second, subtype-filtered request. Non-fatal:
   // if it fails we just fall back to typing everything as "Base".
   let expansionIds = new Set<number>();
   try {
@@ -257,7 +252,7 @@ export async function syncCollection(
           bggId:        g.bggId,
           bggCollId:    g.collId,
           name:         g.name,
-          type:         expansionIds.has(g.bggId) ? "Espansione" : subtypeToType(g.subtype),
+          type:         expansionIds.has(g.bggId) ? "Espansione" : "Base",
           status:       g.status!,
           thumbnail:    g.thumbnail,
           image:        g.image,
@@ -311,7 +306,7 @@ async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number
         data: {
           bggId:        g.bggId,
           name:         g.name,
-          type:         expansionIds.has(g.bggId) ? "Espansione" : subtypeToType(g.subtype),
+          type:         expansionIds.has(g.bggId) ? "Espansione" : "Base",
           desirability: 6 - (g.wishlistPriority ?? 3),
           thumbnail:    g.thumbnail,
           image:        g.image,
