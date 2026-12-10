@@ -46,6 +46,15 @@ export function bggImagePath(url: string | null | undefined): string | null {
   }
 }
 
+/**
+ * The picture a BGG cover URL shows (its `pic…` id): the same picture has
+ * many URLs, one per size and format, so this is what two covers are
+ * compared by. null for a URL that isn't a BGG picture.
+ */
+export function bggPictureId(url: string | null | undefined): string | null {
+  return url?.match(/\/pic(\d+)\.\w+$/)?.[1] ?? null;
+}
+
 export const sizedCoverUrl = (path: string, size: CoverSize, fit: CoverFit) =>
   `/api/cover?p=${encodeURIComponent(path)}&w=${size}${fit === "cover" ? "&fit=cover" : ""}`;
 

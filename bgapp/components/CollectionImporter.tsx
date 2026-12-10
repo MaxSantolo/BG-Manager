@@ -70,7 +70,7 @@ export default function CollectionImporter({ initialUsername }: Props) {
     const parts = [`${data.imported ?? 0} nuovi giochi importati`];
     if ((data.statusChanged ?? 0) > 0) parts.push(`${data.statusChanged} stati aggiornati`);
     if ((data.wishlistImported ?? 0) > 0) parts.push(`${data.wishlistImported} aggiunti ai desiderata`);
-    if ((data.enriched ?? 0) > 0) parts.push(`${data.enriched} aggiornati con dati mancanti`);
+    if ((data.enriched ?? 0) > 0) parts.push(`${data.enriched} aggiornati da BGG`);
     setMessage(parts.join(", ") + ".");
   }
 

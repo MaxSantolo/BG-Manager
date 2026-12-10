@@ -7,6 +7,7 @@ import { classifyFlags, wishlistPriority, isWishlistStatus, parseStatusConfig, t
 import { parsePlaysXml, bggPlayIdentity, localPlayIdentity, type BggPlay } from "@/lib/bggPlays";
 import { pushPendingGames, pushPendingPlays, type PushBudget } from "@/lib/bggOutbox";
 import { pickCollectionEntry } from "@/lib/bggCollection";
+import { bggPictureId } from "@/lib/bggCover";
 
 /**
  * Reads are authenticated with the BGG API key. The session cookie is only
@@ -191,7 +192,7 @@ export async function syncCollection(
 
   if (push) await pushPendingGames(push);
 
-  // Load existing games by bggId so we can fill in missing fields without overwriting
+  // Load existing games by bggId: status and cover follow BGG, the rest only fills gaps
   const existing = await prisma.game.findMany({
     where: { bggId: { in: bggGames.map(g => g.bggId) } },
     select: {
@@ -220,13 +221,24 @@ export async function syncCollection(
     if (local) {
       // Newer here than the snapshot: BGG's copy of this row is stale.
       if (local.bggPendingAt || local.updatedAt > snapshotAt) continue;
-      // Status is authoritative on BGG; everything else only fills local gaps,
-      // so name/type/cost/sleeves/etc. are never overwritten.
+      // Status and cover are authoritative on BGG; everything else only fills
+      // local gaps, so name/type/cost/sleeves/etc. are never overwritten.
       const patch: Record<string, unknown> = {};
       if (local.status !== g.status) patch.status = g.status;
       if (g.collId != null && local.bggCollId !== g.collId) patch.bggCollId = g.collId;
-      if (local.thumbnail == null && g.thumbnail != null) patch.thumbnail = g.thumbnail;
-      if (local.image == null && g.image != null) patch.image = g.image;
+      // The cover is the picture of this copy in the BGG collection (the
+      // edition linked there; BGG replaces pictures, and the old URLs die).
+      // The app has no way to choose one, so there is nothing local to keep.
+      // Compared by picture, not URL: the same picture under another URL is
+      // not a change.
+      const bggPicture = bggPictureId(g.image ?? g.thumbnail);
+      if (bggPicture && bggPicture !== bggPictureId(local.image ?? local.thumbnail)) {
+        patch.thumbnail = g.thumbnail;
+        patch.image = g.image;
+      } else {
+        if (local.thumbnail == null && g.thumbnail != null) patch.thumbnail = g.thumbnail;
+        if (local.image == null && g.image != null) patch.image = g.image;
+      }
       if (local.bggRating == null && g.bggRating != null) patch.bggRating = g.bggRating;
       if (local.minPlayers == null && g.minPlayers != null) patch.minPlayers = g.minPlayers;
       if (local.maxPlayers == null && g.maxPlayers != null) patch.maxPlayers = g.maxPlayers;
