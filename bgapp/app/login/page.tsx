@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { diceMarkSvg } from "@/lib/brand";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,18 +31,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "var(--bg-base)" }}>
+    // Nessun fondo proprio: sta dentro il padding di <main>, sopra lo sfondo del body.
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-xs space-y-6">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center"
             style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-light)" }}>
-            <svg viewBox="0 0 100 100" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-              <rect x="12" y="12" width="76" height="76" rx="14" fill="var(--bg-elevated)" stroke="var(--accent-text)" strokeWidth="4"/>
-              <circle cx="35" cy="35" r="9" fill="var(--accent-text)"/>
-              <circle cx="65" cy="35" r="9" fill="var(--accent-text)"/>
-              <circle cx="35" cy="65" r="9" fill="var(--accent-text)"/>
-              <circle cx="65" cy="65" r="9" fill="var(--accent-text)"/>
-            </svg>
+            {/* Il dado del marchio (lib/brand.ts), con i colori del tema. */}
+            <span className="block w-10 h-10" aria-hidden
+              dangerouslySetInnerHTML={{ __html: diceMarkSvg({ tile: "var(--bg-elevated)", pip: "var(--accent-text)" }) }} />
           </div>
           <div>
             <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>BG Manager</h1>

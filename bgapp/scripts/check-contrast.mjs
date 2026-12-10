@@ -6,7 +6,9 @@
  *
  * Legge i token del blocco :root scritti come light-dark(chiaro, scuro) o come
  * colore unico (#rrggbb). Le velature rgba() non sono testo né bordi: escluse.
- * Le coppie da controllare sono elencate qui sotto, per ruolo.
+ * Le coppie da controllare sono elencate qui sotto, per ruolo. Controlla anche
+ * che i colori del marchio (lib/brand.ts: icone, manifest, report) siano
+ * ancora i token da cui sono presi.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -57,6 +59,8 @@ const PAIRS = [
   // Componenti (WCAG 1.4.11): il bordo che da solo fa vedere un campo, il riempimento azzurro di switch e selezioni.
   ...SURFACES.map((bg) => ["border-input", bg, 3]),
   ["accent", "bg-card", 3], ["accent", "bg-base", 3],
+  // Badge di stato: testo sul proprio fondo, per ogni tinta.
+  ...["blue", "amber", "red", "purple", "green", "gray"].map((t) => [`tone-${t}-fg`, `tone-${t}-bg`, 4.5]),
 ];
 
 const failures = [];
@@ -72,8 +76,22 @@ for (const mode of ["light", "dark"]) {
   }
 }
 
+// Marchio: ogni colore di lib/brand.ts è un token di un tema preciso.
+const BRAND_TOKENS = {
+  navy: ["dark", "bg-card"], deep: ["dark", "bg-base"], tile: ["dark", "bg-elevated"],
+  azure: ["dark", "accent"], azureDeep: ["light", "accent"],
+};
+const brandSrc = readFileSync(fileURLToPath(new URL("../lib/brand.ts", import.meta.url)), "utf8");
+for (const [key, [mode, token]] of Object.entries(BRAND_TOKENS)) {
+  const v = brandSrc.match(new RegExp(`\\b${key}:\\s*"(#[0-9a-fA-F]{6})"`))?.[1];
+  checked++;
+  if (!v) failures.push(`brand: BRAND.${key} non trovato in lib/brand.ts`);
+  else if (v.toLowerCase() !== (tokens[mode][token] ?? "").toLowerCase())
+    failures.push(`brand: BRAND.${key} = ${v}, ma --${token} (${mode}) = ${tokens[mode][token]}`);
+}
+
 if (failures.length) {
-  console.error(`check-contrast: ${failures.length} coppie sotto soglia\n  ` + failures.join("\n  "));
+  console.error(`check-contrast: ${failures.length} problemi\n  ` + failures.join("\n  "));
   process.exit(1);
 }
-console.log(`check-contrast: ${checked} coppie ok (chiaro e scuro)`);
+console.log(`check-contrast: ${checked} controlli ok (contrasti in chiaro e scuro, marchio)`);

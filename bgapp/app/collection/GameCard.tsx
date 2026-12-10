@@ -74,7 +74,7 @@ export default function GameCard({
         <div className="flex flex-wrap gap-2 mt-1 text-xs">
           <span className="px-2 py-0.5 rounded-md" style={{ backgroundColor: "var(--bg-elevated)", color: "var(--text-secondary)" }}>{type}</span>
           <StatusBadge status={status} />
-          {loans && loans.length > 0 && <span className="badge bg-amber-900 text-amber-200">In prestito</span>}
+          {loans && loans.length > 0 && <span className="badge" data-tone="amber">In prestito</span>}
           {cost != null && <span>Costo: {eur(cost)}</span>}
           {salePrice != null && <span>Vendita: {eur(salePrice)}</span>}
 {location && <span>Posizione: {location.name}</span>}

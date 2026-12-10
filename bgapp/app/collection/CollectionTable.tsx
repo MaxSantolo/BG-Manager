@@ -147,7 +147,10 @@ export default function CollectionTable({
   return (
     <div className="space-y-3">
       {/* Filters */}
-      <div className="card grid grid-cols-2 gap-3 items-center py-3 sm:flex sm:flex-wrap">
+      {/* Telefono: ricerca a tutta riga, menu a coppie (l'ultimo, se dispari,
+          a tutta riga), poi una riga per vista ed export. Da sm in su è tutto
+          una fila sola: sm:contents scioglie il contenitore della riga. */}
+      <div className="card grid grid-cols-2 gap-3 items-center py-3 sm:flex sm:flex-wrap [&>select:last-of-type:nth-of-type(odd)]:col-span-2">
         <div className="relative col-span-2 sm:flex-1 sm:min-w-40">
           <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2" style={{ color: "var(--text-muted)" }} />
           <input
@@ -188,6 +191,7 @@ export default function CollectionTable({
             <option key={n} value={n}>{n} / pag.</option>
           ))}
         </select>
+        <div className="col-span-2 flex flex-wrap items-center gap-3 sm:contents">
         <div className="flex rounded-md overflow-hidden" role="group" aria-label="Vista"
           style={{ border: "1px solid var(--border)" }}>
           {([["list", List, "Elenco"], ["covers", LayoutGrid, "Copertine"]] as const).map(([v, Icon, label]) => (
@@ -215,6 +219,7 @@ export default function CollectionTable({
         {isPending && (
           <span className="text-xs" style={{ color: "var(--text-muted)" }}>Caricamento…</span>
         )}
+        </div>
       </div>
 
       {view === "covers" && (
@@ -243,7 +248,7 @@ export default function CollectionTable({
                     style={{ color: "var(--text-secondary)" }}>{g.name}</span>
                 )}
                 {g.loans && g.loans.length > 0 && (
-                  <span className="absolute top-1 right-1 badge bg-amber-900 text-amber-200 text-[10px]">In prestito</span>
+                  <span className="absolute top-1 right-1 badge text-[10px]" data-tone="amber">In prestito</span>
                 )}
               </Link>
             ))}
@@ -316,7 +321,7 @@ export default function CollectionTable({
                   <div className="flex flex-wrap items-center gap-1">
                     <StatusBadge status={game.status} />
                     {game.loans && game.loans.length > 0 && (
-                      <span className="badge bg-amber-900 text-amber-200">In prestito</span>
+                      <span className="badge" data-tone="amber">In prestito</span>
                     )}
                   </div>
                 </td>

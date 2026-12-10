@@ -18,10 +18,37 @@ export const OUT_OF_COLLECTION = ["Venduto", "Preordinato", "GiocatoEsterno"];
 /** BGG collection flags we can map to/from. */
 export type BggFlag = "own" | "prevowned" | "fortrade" | "preordered" | "wishlist";
 
+/**
+ * Tinte dei badge. Nella config si salva la TINTA, non l'aspetto: il colore vero
+ * lo decidono i token del tema (.badge[data-tone] in globals.css), così lo
+ * stesso stato è leggibile nel tema scuro e nel chiaro.
+ */
+export const TONES = ["blue", "amber", "red", "purple", "green", "gray"] as const;
+export type Tone = (typeof TONES)[number];
+export const TONE_LABELS: Record<Tone, string> = {
+  blue: "Blu", amber: "Ambra", red: "Rosso", purple: "Viola", green: "Verde", gray: "Grigio",
+};
+
+/**
+ * Config salvate prima dei temi tenevano classi Tailwind ("bg-amber-900
+ * text-amber-200"): erano solo le sei scelte dell'editor più il grigio di
+ * ripiego, quindi la tinta si ricava dal colore di fondo. Si converte alla
+ * lettura: nessuna migrazione, e il prossimo salvataggio scrive la tinta.
+ */
+const LEGACY_HUE: Record<string, Tone> = {
+  blue: "blue", amber: "amber", red: "red", purple: "purple", green: "green", zinc: "gray", gray: "gray",
+};
+export function toTone(raw: unknown): Tone {
+  if (typeof raw !== "string") return "gray";
+  const v = raw.trim();
+  if ((TONES as readonly string[]).includes(v)) return v as Tone;
+  return LEGACY_HUE[v.match(/\bbg-([a-z]+)-\d+/)?.[1] ?? ""] ?? "gray";
+}
+
 export interface StatusDef {
   key: string;
   label: string;
-  color: string;          // Tailwind badge classes
+  color: Tone;            // tinta del badge (vedi TONES)
   bgg: BggFlag[];         // BGG flags this status maps to (export) / matches (import)
   builtin?: boolean;      // true for the semantic backbone — cannot be deleted
   hidden?: boolean;       // hide from the game form's status picker
@@ -33,11 +60,11 @@ export interface StatusDef {
  * subsets (own). Built-ins are ordered accordingly.
  */
 export const DEFAULT_STATUSES: StatusDef[] = [
-  { key: "InVendita",     label: "In Vendita",       color: "bg-amber-900 text-amber-200",   bgg: ["own", "fortrade"], builtin: true },
-  { key: "InCollezione",  label: "In Collezione",    color: "bg-blue-900 text-blue-200",     bgg: ["own"],             builtin: true },
-  { key: "Preordinato",   label: "Preordinato",      color: "bg-purple-900 text-purple-200", bgg: ["preordered"],      builtin: true },
-  { key: "Venduto",       label: "Venduto",          color: "bg-red-900 text-red-200",       bgg: ["prevowned"],       builtin: true },
-  { key: "GiocatoEsterno",label: "Giocato (ospite)", color: "bg-zinc-800 text-zinc-400",     bgg: [],                  builtin: true, hidden: true },
+  { key: "InVendita",     label: "In Vendita",       color: "amber",  bgg: ["own", "fortrade"], builtin: true },
+  { key: "InCollezione",  label: "In Collezione",    color: "blue",   bgg: ["own"],             builtin: true },
+  { key: "Preordinato",   label: "Preordinato",      color: "purple", bgg: ["preordered"],      builtin: true },
+  { key: "Venduto",       label: "Venduto",          color: "red",    bgg: ["prevowned"],       builtin: true },
+  { key: "GiocatoEsterno",label: "Giocato (ospite)", color: "gray",   bgg: [],                  builtin: true, hidden: true },
 ];
 
 const VALID_FLAGS: BggFlag[] = ["own", "prevowned", "fortrade", "preordered", "wishlist"];
@@ -60,7 +87,7 @@ export function parseStatusConfig(raw: string | null | undefined): StatusDef[] {
     const key = typeof o.key === "string" ? o.key.trim() : "";
     if (!key) continue;
     const label = typeof o.label === "string" && o.label.trim() ? o.label.trim() : key;
-    const color = typeof o.color === "string" && o.color.trim() ? o.color.trim() : "bg-gray-800 text-gray-300";
+    const color = toTone(o.color);
     const bgg = Array.isArray(o.bgg) ? o.bgg.filter((f): f is BggFlag => VALID_FLAGS.includes(f as BggFlag)) : [];
     cleaned.push({ key, label, color, bgg, builtin: !!o.builtin, hidden: !!o.hidden });
   }
@@ -112,6 +139,6 @@ export function labelFor(config: StatusDef[], key: string): string {
   return config.find(s => s.key === key)?.label ?? key;
 }
 
-export function colorFor(config: StatusDef[], key: string): string {
-  return config.find(s => s.key === key)?.color ?? "bg-gray-800 text-gray-300";
+export function toneFor(config: StatusDef[], key: string): Tone {
+  return config.find(s => s.key === key)?.color ?? "gray";
 }

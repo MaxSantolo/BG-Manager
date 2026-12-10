@@ -10,8 +10,18 @@ async function tokenFor(password: string): Promise<string> {
     .join("");
 }
 
+/**
+ * Metadati pubblici: icone (favicon, icon/apple-icon con o senza estensione,
+ * generate o statiche) e manifest servono anche senza login (scheda del
+ * login, schermata Home, il manifest che il browser scarica senza cookie).
+ * Una regola sola qui, invece dei nomi elencati nel matcher: lì `icon.svg`
+ * non copriva `/icon`, la rotta generata dal marchio.
+ */
+const PUBLIC_METADATA = /^\/(?:favicon\.ico|(?:apple-)?icon(?:\.\w+)?|manifest\.webmanifest)$/;
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (PUBLIC_METADATA.test(pathname)) return NextResponse.next();
 
   // /api/bgg-cookie guards itself with its own bearer token (it's called by the
   // scheduled refresher, which has no app password) — see that route.
@@ -40,5 +50,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };

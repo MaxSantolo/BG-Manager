@@ -1,47 +1,18 @@
 import { ImageResponse } from "next/og";
+import { BRAND, diceMarkSvg } from "@/lib/brand";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
+// Stesso disegno del favicon, a tutto quadrato: iOS arrotonda gli angoli da sé
+// (angoli trasparenti diventerebbero neri sulla schermata Home).
+const mark = `data:image/svg+xml;base64,${Buffer.from(
+  diceMarkSvg({ plate: BRAND.navy, plateRadius: 0, tile: BRAND.tile, pip: BRAND.azure }),
+).toString("base64")}`;
+
 export default function AppleIcon() {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: 180,
-          height: 180,
-          backgroundColor: "#0f1929",
-          borderRadius: 40,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <div
-          style={{
-            width: 136,
-            height: 136,
-            backgroundColor: "#162035",
-            borderRadius: 26,
-            border: "6px solid #c0392b",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 28,
-          }}
-        >
-          <div style={{ display: "flex", gap: 28 }}>
-            <div style={{ width: 22, height: 22, borderRadius: "50%", backgroundColor: "#c0392b" }} />
-            <div style={{ width: 22, height: 22, borderRadius: "50%", backgroundColor: "#c0392b" }} />
-          </div>
-          <div style={{ display: "flex", gap: 28 }}>
-            <div style={{ width: 22, height: 22, borderRadius: "50%", backgroundColor: "#c0392b" }} />
-            <div style={{ width: 22, height: 22, borderRadius: "50%", backgroundColor: "#c0392b" }} />
-          </div>
-        </div>
-      </div>
-    ),
-    { ...size }
+    <img src={mark} width={size.width} height={size.height} alt="" />,
+    { ...size },
   );
 }

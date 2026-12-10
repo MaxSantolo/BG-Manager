@@ -22,6 +22,7 @@ import { Resvg } from "@resvg/resvg-js";
 import type { ReactElement } from "react";
 import type { PlayReport, ReportGame } from "@/lib/playReport";
 import { coverFor } from "@/lib/reportCovers";
+import { BRAND } from "@/lib/brand";
 import {
   FORMATS, PAD, GAP, LIST_GAP, TITLE_PX,
   headerHeight, fitMasonry, fitGrid, fitList, formatMinutes, type ReportOptions,
@@ -37,9 +38,11 @@ const fonts = () =>
     { name: "Geist", data: bold, weight: 700, style: "normal" },
   ]));
 
+// Fondo, faccia e accento vengono dal marchio (navy + azzurro); il badge delle
+// partite è l'azzurro pieno con testo bianco (5,3:1), NUOVO resta verde.
 const C = {
-  bg: "#0f1929", tile: "#162035", text: "#f0ebe0", muted: "#9aacbf", faint: "#5c7080",
-  accent: "#c0392b", badge: "#8b1a1a", fresh: "#2f7d5b", track: "#1d2a40",
+  bg: BRAND.navy, tile: BRAND.tile, text: "#eef3fb", muted: "#9aacbf", faint: "#5c7080",
+  accent: BRAND.azure, badge: BRAND.azureDeep, fresh: "#2f7d5b", track: "#1d2a40",
 };
 
 /** Cover source per game key, already at the size it is drawn. */

@@ -62,6 +62,15 @@
   --heat-3: color-mix(in oklab, var(--accent) 78%, var(--heat-0));
   --heat-4: var(--accent);
 
+  /* Badge di stato: la config salva la tinta, il tema sceglie fondo e testo.
+     Nello scuro sono le coppie Tailwind 900/200 di sempre. */
+  --tone-blue-bg:   light-dark(#dbeafe, #1e3a8a); --tone-blue-fg:   light-dark(#1e40af, #bfdbfe);
+  --tone-amber-bg:  light-dark(#fef3c7, #78350f); --tone-amber-fg:  light-dark(#92400e, #fde68a);
+  --tone-red-bg:    light-dark(#fee2e2, #7f1d1d); --tone-red-fg:    light-dark(#991b1b, #fecaca);
+  --tone-purple-bg: light-dark(#f3e8ff, #581c87); --tone-purple-fg: light-dark(#6b21a8, #e9d5ff);
+  --tone-green-bg:  light-dark(#dcfce7, #14532d); --tone-green-fg:  light-dark(#166534, #bbf7d0);
+  --tone-gray-bg:   light-dark(#e4e9f0, #27272a); --tone-gray-fg:   light-dark(#3b4658, #a1a1aa);
+
   /* Velature: hover su liste e righe, fondo dietro le finestre modali. */
   --hover:   light-dark(rgba(12, 26, 46, 0.05), rgba(255, 255, 255, 0.05));
   --overlay: light-dark(rgba(12, 20, 36, 0.45), rgba(2, 6, 15, 0.70));
@@ -390,7 +399,13 @@ body {
     color: var(--text-muted);
   }
 
-  /* Badge: status colours come from the configurable status set. */
+  /* Badge: la tinta viene dallo stato configurato (data-tone), i colori dal tema. */
+  .badge[data-tone="blue"]   { background-color: var(--tone-blue-bg);   color: var(--tone-blue-fg); }
+  .badge[data-tone="amber"]  { background-color: var(--tone-amber-bg);  color: var(--tone-amber-fg); }
+  .badge[data-tone="red"]    { background-color: var(--tone-red-bg);    color: var(--tone-red-fg); }
+  .badge[data-tone="purple"] { background-color: var(--tone-purple-bg); color: var(--tone-purple-fg); }
+  .badge[data-tone="green"]  { background-color: var(--tone-green-bg);  color: var(--tone-green-fg); }
+  .badge[data-tone="gray"]   { background-color: var(--tone-gray-bg);   color: var(--tone-gray-fg); }
   .badge {
     display: inline-flex;
     align-items: center;

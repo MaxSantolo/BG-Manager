@@ -3,16 +3,8 @@
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Trash2, ChevronUp, ChevronDown, Check, AlertCircle } from "lucide-react";
 import { apiFetch } from "@/lib/fetchClient";
-import type { StatusDef, BggFlag } from "@/lib/status";
+import { TONES, TONE_LABELS, type StatusDef, type BggFlag, type Tone } from "@/lib/status";
 
-const COLORS: { label: string; value: string }[] = [
-  { label: "Blu",    value: "bg-blue-900 text-blue-200" },
-  { label: "Ambra",  value: "bg-amber-900 text-amber-200" },
-  { label: "Rosso",  value: "bg-red-900 text-red-200" },
-  { label: "Viola",  value: "bg-purple-900 text-purple-200" },
-  { label: "Verde",  value: "bg-green-900 text-green-200" },
-  { label: "Grigio", value: "bg-zinc-800 text-zinc-400" },
-];
 
 const FLAGS: { flag: BggFlag; label: string }[] = [
   { flag: "own",        label: "Posseduto (own)" },
@@ -64,7 +56,7 @@ export default function StatusConfigEditor() {
       const keys = new Set(rs!.map(r => r.key));
       let key = "Nuovo"; let n = 1;
       while (keys.has(key)) key = `Nuovo${++n}`;
-      return [...rs!, { key, label: "Nuovo stato", color: COLORS[5].value, bgg: [], builtin: false }];
+      return [...rs!, { key, label: "Nuovo stato", color: "gray", bgg: [], builtin: false }];
     });
   }
 
@@ -117,7 +109,7 @@ export default function StatusConfigEditor() {
           <div key={i} className="rounded-lg p-3 space-y-2"
             style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
             <div className="flex items-center gap-2">
-              <span className={`badge text-xs ${r.color}`}>{r.label || r.key}</span>
+              <span className="badge text-xs" data-tone={r.color}>{r.label || r.key}</span>
               <div className="ml-auto flex items-center gap-1">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="btn-ghost p-1" title="Su">
                   <ChevronUp size={14} style={{ color: "var(--text-muted)" }} />
@@ -140,9 +132,8 @@ export default function StatusConfigEditor() {
               </label>
               <label className="block">
                 <span className="field-label" style={{ color: "var(--text-secondary)" }}>Colore</span>
-                <select value={r.color} onChange={e => patch(i, { color: e.target.value })} className="w-full text-sm">
-                  {COLORS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-                  {!COLORS.some(c => c.value === r.color) && <option value={r.color}>Personalizzato</option>}
+                <select value={r.color} onChange={e => patch(i, { color: e.target.value as Tone })} className="w-full text-sm">
+                  {TONES.map(t => <option key={t} value={t}>{TONE_LABELS[t]}</option>)}
                 </select>
               </label>
             </div>

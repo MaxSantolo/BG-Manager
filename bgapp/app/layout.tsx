@@ -7,6 +7,7 @@ import AutoSync from "@/components/AutoSync";
 import { ToastProvider } from "@/components/Toast";
 import { StatusProvider } from "@/components/StatusProvider";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { BRAND } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Uguale in tutti i temi: la barra in alto (.chrome) è navy anche nel chiaro.
-  themeColor: "#0f1929",
+  themeColor: BRAND.navy,
   // Required by the black-translucent status bar: without cover the web app
   // still renders under the Dynamic Island but env(safe-area-inset-*) is 0,
   // so there is no way to pad the chrome back out from under it.
