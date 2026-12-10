@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { prisma } from "@/lib/prisma";
 import { bggLogin } from "@/lib/bggAuth";
 import { bggHeaders, decodeXmlEntities } from "@/lib/bgg";
@@ -25,7 +26,8 @@ export class BggSyncError extends Error {
   }
 }
 
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+/** A wait that ends early, rejecting, when `signal` aborts. */
+const sleep = (ms: number, signal?: AbortSignal) => delay(ms, undefined, { signal });
 
 export async function bggSession(username: string, password: string): Promise<string> {
   try {
@@ -131,11 +133,11 @@ export interface CollectionSyncResult {
 }
 
 /** BGG answers 202 while it builds the collection export — retry with backoff. */
-async function fetchCollectionXml(url: string, cookie?: string): Promise<string> {
+async function fetchCollectionXml(url: string, cookie?: string, signal?: AbortSignal): Promise<string> {
   for (let attempt = 0; attempt < 8; attempt++) {
-    const res = await fetch(url, { cache: "no-store", headers: readHeaders(cookie) });
+    const res = await fetch(url, { cache: "no-store", headers: readHeaders(cookie), signal });
     if (res.status === 202) {
-      await sleep(2000 + attempt * 1000);
+      await sleep(2000 + attempt * 1000, signal);
       continue;
     }
     if (!res.ok) throw new BggSyncError(`BGG API error ${res.status}`, 502);
@@ -149,8 +151,15 @@ async function fetchCollectionXml(url: string, cookie?: string): Promise<string>
  * (`push`, given only when BGG writes work), then reconcile. A row pending or
  * written after the download, the pushes included, is newer than the snapshot
  * and is left alone: applying BGG's stale copy is how local changes got undone.
+ *
+ * `signal` stops it between steps (the downloads, then before each row is
+ * written), rejecting with the abort reason; the pushes never see it. Every
+ * reconcile write is one statement, so a stopped sync leaves the rows it
+ * reached reconciled and the rest as they were: the next sync completes it.
  */
-export async function syncCollection(username: string, cookie?: string, push?: PushBudget): Promise<CollectionSyncResult> {
+export async function syncCollection(
+  username: string, cookie?: string, push?: PushBudget, signal?: AbortSignal,
+): Promise<CollectionSyncResult> {
   const base = `https://boardgamegeek.com/xmlapi2/collection?username=${encodeURIComponent(username)}&stats=1`;
 
   // The user-configurable status↔BGG mapping drives how items are classified.
@@ -160,19 +169,20 @@ export async function syncCollection(username: string, cookie?: string, push?: P
   // No status filter: BGG ANDs them, so we pull the whole collection and keep
   // the items whose flags map to a status (own / prevowned / fortrade).
   const snapshotAt = new Date();
-  const xml = await fetchCollectionXml(base, cookie);
+  const xml = await fetchCollectionXml(base, cookie, signal);
 
   // The unfiltered response tags every item subtype="boardgame", so expansions
   // are only identifiable via a second, subtype-filtered request. Non-fatal:
   // if it fails we just fall back to typing everything as "Base".
   let expansionIds = new Set<number>();
   try {
-    const expXml = await fetchCollectionXml(`${base}&subtype=boardgameexpansion`, cookie);
+    const expXml = await fetchCollectionXml(`${base}&subtype=boardgameexpansion`, cookie, signal);
     expansionIds = new Set(
       [...expXml.matchAll(/\bobjectid="(\d+)"/g)].map(m => parseInt(m[1]))
     );
   } catch {
-    // keep the empty set
+    // keep the empty set; a cancellation is not a failed download, it stops the sync
+    signal?.throwIfAborted();
   }
 
   const parsed    = parseCollectionXml(xml, statusConfig);
@@ -205,6 +215,7 @@ export async function syncCollection(username: string, cookie?: string, push?: P
 
   let imported = 0, enriched = 0, statusChanged = 0;
   for (const g of chosen) {
+    signal?.throwIfAborted();
     const local = existingByBgg.get(g.bggId);
     if (local) {
       // Newer here than the snapshot: BGG's copy of this row is stale.
@@ -256,7 +267,7 @@ export async function syncCollection(username: string, cookie?: string, push?: P
     }
   }
 
-  const wishlistImported = await syncWishlist(wishlist, expansionIds);
+  const wishlistImported = await syncWishlist(wishlist, expansionIds, signal);
 
   return { imported, enriched, statusChanged, wishlistImported, total: chosen.length, duplicates };
 }
@@ -266,7 +277,7 @@ export async function syncCollection(username: string, cookie?: string, push?: P
  * local entry, because the app's wishlist is also maintained by hand and BGG
  * has no idea about the rows you added here.
  */
-async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number>): Promise<number> {
+async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number>, signal?: AbortSignal): Promise<number> {
   if (items.length === 0) return 0;
 
   const ids = items.map(g => g.bggId);
@@ -281,6 +292,7 @@ async function syncWishlist(items: BggCollectionGame[], expansionIds: Set<number
 
   let created = 0;
   for (const g of items) {
+    signal?.throwIfAborted();
     if (skip.has(g.bggId)) continue;
     try {
       await prisma.wishlistGame.create({

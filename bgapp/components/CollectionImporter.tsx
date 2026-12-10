@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Download, Loader2, X, CheckCircle, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, Loader2, X, CheckCircle, AlertCircle, CircleX, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/fetchClient";
 
@@ -9,7 +9,7 @@ interface Props {
   initialUsername?: string;
 }
 
-type Status = "idle" | "loading" | "done" | "error";
+type Status = "idle" | "loading" | "done" | "error" | "cancelled";
 
 export default function CollectionImporter({ initialUsername }: Props) {
   const hasSaved = !!initialUsername?.trim();
@@ -21,7 +21,15 @@ export default function CollectionImporter({ initialUsername }: Props) {
   const [status, setStatus]     = useState<Status>("idle");
   const [message, setMessage]   = useState("");
 
+  // The running import. Aborting it stops the sync on the server too (the route
+  // watches req.signal, and on Vercel the platform ends it): rows already
+  // written stay, the next sync completes the rest.
+  const running = useRef<AbortController | null>(null);
+  useEffect(() => () => running.current?.abort(), []);
+
   async function runImport(u: string, p: string) {
+    const ctrl = new AbortController();
+    running.current = ctrl;
     setStatus("loading");
     setMessage("Connessione a BGG… (può richiedere qualche secondo)");
     // The import runs the full collection sync — allow well past the server cap.
@@ -32,8 +40,16 @@ export default function CollectionImporter({ initialUsername }: Props) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: u.trim(), password: p }),
+      signal: ctrl.signal,
     }, 90000);
 
+    if (running.current !== ctrl) return;   // the dialog was closed: nobody to tell
+    running.current = null;
+    if (res.cancelled) {
+      setStatus("cancelled");
+      setMessage("Importazione annullata. Quello che era già stato importato resta; la prossima sincronizzazione completa il resto.");
+      return;
+    }
     if (res.timedOut) {
       setStatus("error");
       setMessage("Importazione lenta o interrotta. Riprova o ricarica per vedere cosa è stato importato.");
@@ -63,7 +79,11 @@ export default function CollectionImporter({ initialUsername }: Props) {
     if (hasSaved) runImport(initialUsername!, "");
   }
 
+  /** Closing the dialog cancels a running import, like "Annulla". */
   function close() {
+    const ctrl = running.current;
+    running.current = null;
+    ctrl?.abort();
     setOpen(false);
     setStatus("idle");
     setMessage("");
@@ -146,25 +166,32 @@ export default function CollectionImporter({ initialUsername }: Props) {
                   <AlertCircle size={15} className="flex-shrink-0 mt-0.5" /> {message}
                 </div>
               )}
+              {status === "cancelled" && (
+                <div className="flex items-start gap-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+                  <CircleX size={15} className="flex-shrink-0 mt-0.5" /> {message}
+                </div>
+              )}
             </div>
 
             <div className="flex gap-2 p-4 border-t" style={{ borderColor: "var(--border)" }}>
-              {status === "done" ? (
+              {status === "loading" ? (
+                <button onClick={() => running.current?.abort()}
+                  className="btn-secondary flex-1 flex items-center justify-center gap-2">
+                  <X size={14} /> Annulla importazione
+                </button>
+              ) : status === "done" || status === "cancelled" ? (
+                // Rows may have changed either way: reload to show them.
                 <button onClick={() => { close(); window.location.reload(); }} className="btn-primary flex-1">
-                  Fatto
+                  {status === "done" ? "Fatto" : "Chiudi"}
                 </button>
               ) : hasSaved ? (
-                <button onClick={close} className="btn-secondary flex-1" disabled={status === "loading"}>
-                  {status === "loading" ? "Attendi…" : "Chiudi"}
-                </button>
+                <button onClick={close} className="btn-secondary flex-1">Chiudi</button>
               ) : (
                 <>
                   <button onClick={() => runImport(username, password)}
-                    disabled={status === "loading" || !username.trim()}
+                    disabled={!username.trim()}
                     className="btn-primary flex-1 flex items-center justify-center gap-2">
-                    {status === "loading"
-                      ? <><Loader2 size={14} className="animate-spin" /> In corso…</>
-                      : <><Download size={14} /> Importa</>}
+                    <Download size={14} /> Importa
                   </button>
                   <button onClick={close} className="btn-secondary">Annulla</button>
                 </>

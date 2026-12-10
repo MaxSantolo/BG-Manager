@@ -1,4 +1,9 @@
 {
   "buildCommand": "npm run lint && npx prisma migrate deploy && npm run db:drift && npx prisma generate && next build",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "functions": {
+    "app/api/games/import-bgg/route.ts": {
+      "supportsCancellation": true
+    }
+  }
 }
