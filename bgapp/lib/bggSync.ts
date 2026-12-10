@@ -168,18 +168,15 @@ export async function syncCollection(
   const xml = await fetchCollectionXml(`${base}&subtype=boardgame`, cookie, signal);
 
   // That response tags every item subtype="boardgame", expansions included, so
-  // they are only identifiable via a second, subtype-filtered request. Non-fatal:
-  // if it fails we just fall back to typing everything as "Base".
-  let expansionIds = new Set<number>();
-  try {
-    const expXml = await fetchCollectionXml(`${base}&subtype=boardgameexpansion`, cookie, signal);
-    expansionIds = new Set(
-      [...expXml.matchAll(/\bobjectid="(\d+)"/g)].map(m => parseInt(m[1]))
-    );
-  } catch {
-    // keep the empty set; a cancellation is not a failed download, it stops the sync
-    signal?.throwIfAborted();
-  }
+  // they are only identifiable via a second, subtype-filtered request. It is
+  // part of the snapshot: if it fails, the sync fails before any push or write.
+  // Falling back to an empty set typed every new expansion "Base", and the
+  // reconcile never rewrites the type of an existing row (it may be a manual
+  // "Base + Espansione"), so the mistake stayed.
+  const expXml = await fetchCollectionXml(`${base}&subtype=boardgameexpansion`, cookie, signal);
+  const expansionIds = new Set(
+    [...expXml.matchAll(/\bobjectid="(\d+)"/g)].map(m => parseInt(m[1]))
+  );
 
   const parsed    = parseCollectionXml(xml, statusConfig);
   const bggGames  = parsed.filter(g => g.status !== null);
