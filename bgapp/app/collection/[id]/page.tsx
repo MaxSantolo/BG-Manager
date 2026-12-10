@@ -81,7 +81,7 @@ export default async function GameDetailPage({
                 href={`https://boardgamegeek.com/boardgame/${game.bggId}`}
                 target="_blank" rel="noopener noreferrer"
                 className="text-xs flex items-center gap-1 hover:underline"
-                style={{ color: "var(--accent-blue-light)" }}
+                style={{ color: "var(--accent-text)" }}
               >
                 <ExternalLink size={11} /> BGG
               </a>
@@ -93,7 +93,7 @@ export default async function GameDetailPage({
               <Puzzle size={13} style={{ color: "var(--text-muted)" }} />
               Espansione per{" "}
               <Link href={`/collection/${game.expansionOf.id}?from=${encodeURIComponent(`/collection/${game.id}`)}`}
-                className="font-medium hover:underline" style={{ color: "var(--accent-blue-light)" }}>
+                className="font-medium hover:underline" style={{ color: "var(--accent-text)" }}>
                 {game.expansionOf.name}
               </Link>
             </p>
@@ -107,7 +107,7 @@ export default async function GameDetailPage({
                   <span key={x.id}>
                     {i > 0 && ", "}
                     <Link href={`/collection/${x.id}?from=${encodeURIComponent(`/collection/${game.id}`)}`}
-                      className="hover:underline" style={{ color: "var(--accent-blue-light)" }}>{x.name}</Link>
+                      className="hover:underline" style={{ color: "var(--accent-text)" }}>{x.name}</Link>
                   </span>
                 ))}
               </span>
@@ -139,7 +139,7 @@ export default async function GameDetailPage({
           <div className="flex flex-wrap gap-4 text-sm" style={{ color: "var(--text-secondary)" }}>
             {game.bggRating && (
               <span className="flex items-center gap-1">
-                <Star size={13} fill="var(--accent-red-light)" stroke="none" />
+                <Star size={13} fill="var(--accent-text)" stroke="none" />
                 {dec(game.bggRating, 1)} / 10
               </span>
             )}
@@ -209,7 +209,7 @@ export default async function GameDetailPage({
           <div className="card space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Trophy size={15} style={{ color: "var(--accent-red-light)" }} />
+                <Trophy size={15} style={{ color: "var(--accent-text)" }} />
                 <h2 className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>Partite</h2>
                 {totalSessions > 0 && (
                   <span className="text-xs px-1.5 py-0.5 rounded font-mono"

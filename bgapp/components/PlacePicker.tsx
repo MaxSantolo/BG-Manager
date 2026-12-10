@@ -96,12 +96,12 @@ export default function PlacePicker({ value, onChange }: Props) {
           title={!value.trim() ? "Nuovo luogo: scrivi il nome" : isNew ? `Aggiungi "${value.trim()}" ai luoghi` : "Luogo già salvato"}
           aria-label="Aggiungi luogo"
           className="btn-ghost p-2 flex-shrink-0 disabled:opacity-40"
-          style={{ border: "1px solid var(--border)", color: "var(--accent-blue-light)" }}>
+          style={{ border: "1px solid var(--border)", color: "var(--accent-text)" }}>
           {adding ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
         </button>
       </div>
       {err && (
-        <p className="text-xs mt-1" style={{ color: "var(--accent-red-light)" }}>{err}</p>
+        <p className="text-xs mt-1" style={{ color: "var(--danger-text)" }}>{err}</p>
       )}
 
       {open && (matches.length > 0 || isNew) && (
@@ -110,17 +110,17 @@ export default function PlacePicker({ value, onChange }: Props) {
           {matches.map(p => (
             <button key={p.id} type="button"
               onClick={() => { onChange(p.name); setOpen(false); }}
-              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-black/20">
+              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-hover">
               <MapPin size={12} style={{ color: "var(--text-muted)" }} className="flex-shrink-0" />
               <span className="flex-1 truncate" style={{ color: "var(--text-primary)" }}>{p.name}</span>
               <span className="text-xs" style={{ color: "var(--text-muted)" }}>{p.playCount}</span>
-              {p.name === value && <Check size={12} style={{ color: "#4ade80" }} />}
+              {p.name === value && <Check size={12} style={{ color: "var(--success-text)" }} />}
             </button>
           ))}
           {isNew && (
             <button type="button" onClick={addPlace} disabled={adding}
-              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm border-t transition-colors hover:bg-black/20"
-              style={{ borderColor: "var(--border)", color: "var(--accent-blue-light)" }}>
+              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm border-t transition-colors hover:bg-hover"
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}>
               <Plus size={12} className="flex-shrink-0" />
               <span className="flex-1 truncate">
                 Aggiungi <strong style={{ color: "var(--text-primary)" }}>{value.trim()}</strong> ai luoghi

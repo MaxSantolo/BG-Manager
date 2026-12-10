@@ -28,7 +28,7 @@ export default async function RubricaPage() {
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2">
-          <Users size={20} style={{ color: "var(--accent-red-light)" }} />
+          <Users size={20} style={{ color: "var(--accent-text)" }} />
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Rubrica</h1>
         </div>
         <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>

@@ -105,7 +105,7 @@ export default function PreordersList({ initialGames, initialSources }: { initia
         <Stat label="Preordini" value={String(games.length)} />
         <Stat label="Valore" value={eur(total)} />
         <Stat label="Pagati" value={`${games.length - unpaid.length} / ${games.length}`} />
-        <Stat label="Ancora da pagare" value={eur(toPay)} color={toPay > 0 ? "var(--accent-red-light)" : undefined} />
+        <Stat label="Ancora da pagare" value={eur(toPay)} color={toPay > 0 ? "var(--warning-text)" : undefined} />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -153,8 +153,8 @@ export default function PreordersList({ initialGames, initialSources }: { initia
                   className="w-full flex items-center justify-center gap-1.5 text-sm px-3 py-2 rounded-lg"
                   style={{
                     border: "1px solid var(--border)",
-                    backgroundColor: g.preorderPaid ? "rgba(74, 222, 128, 0.12)" : "transparent",
-                    color: g.preorderPaid ? "#4ade80" : "var(--text-secondary)",
+                    backgroundColor: g.preorderPaid ? "var(--success-soft)" : "transparent",
+                    color: g.preorderPaid ? "var(--success-text)" : "var(--text-secondary)",
                   }}>
                   {g.preorderPaid ? <><Check size={14} /> Pagato</> : "Da pagare"}
                 </button>

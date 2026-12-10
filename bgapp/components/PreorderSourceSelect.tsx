@@ -58,7 +58,7 @@ export default function SourceSelect({ value, sources, onChange, onCreated }: {
         {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
       <button type="button" onClick={() => setCreating(true)} className="btn-ghost text-xs whitespace-nowrap"
-        style={{ color: "var(--accent-blue-light)" }}>
+        style={{ color: "var(--accent-text)" }}>
         <Plus size={13} /> Nuova
       </button>
     </div>

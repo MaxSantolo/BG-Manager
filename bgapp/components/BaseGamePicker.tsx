@@ -64,7 +64,7 @@ export default function BaseGamePicker({
           style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-elevated)" }}>
           {hits.map(g => (
             <button key={g.id} type="button" onClick={() => { onChange({ id: g.id, name: g.name }); setQ(""); }}
-              className="w-full text-left px-3 py-1.5 hover:bg-white/5 flex items-center gap-2">
+              className="w-full text-left px-3 py-1.5 hover:bg-hover flex items-center gap-2">
               {g.thumbnail
                 ? <RemoteImage src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
                 : <div className="w-6 h-6 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-card)" }} />}

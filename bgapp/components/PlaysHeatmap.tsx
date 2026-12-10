@@ -18,7 +18,7 @@ function level(n: number) {
   if (n <= 4) return 3;
   return 4;
 }
-const COLORS = ["var(--bg-input)", "rgba(192,52,52,0.32)", "rgba(192,52,52,0.52)", "rgba(192,52,52,0.76)", "rgb(220,70,70)"];
+const COLORS = ["var(--heat-0)", "var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)"];
 
 /** Settimane (colonne) dell'anno, da lunedì: anche i giorni a cavallo con l'anno prima/dopo, vuoti. */
 function weeksOf(year: number) {
@@ -96,12 +96,7 @@ export default function PlaysHeatmap({ days, today, title = "Calendario delle pa
           <div className="flex gap-1">
             {years.map((y) => (
               <button key={y} type="button" onClick={() => setYear(y)} aria-pressed={y === year}
-                className="text-xs px-2 py-1 rounded-md"
-                style={{
-                  backgroundColor: y === year ? "rgba(192, 52, 52, 0.16)" : "transparent",
-                  color: y === year ? "var(--text-primary)" : "var(--text-muted)",
-                  boxShadow: y === year ? "inset 0 0 0 1px rgba(244, 125, 116, 0.25)" : "none",
-                }}>
+                className="tab text-xs px-2 py-1 rounded-md">
                 {y}
               </button>
             ))}
@@ -142,7 +137,7 @@ export default function PlaysHeatmap({ days, today, title = "Calendario delle pa
                     style={{
                       backgroundColor: COLORS[level(n)],
                       opacity: future ? 0.35 : 1,
-                      outline: d.key === today ? "1px solid var(--accent-red-light)" : undefined,
+                      outline: d.key === today ? "1px solid var(--accent-text)" : undefined,
                     }} />
                 );
               }),

@@ -137,7 +137,7 @@ function PlayerRow({ player, allPlayers, onChange, onDelete, onMerged }: {
               <Pencil size={14} style={{ color: "var(--text-muted)" }} />
             </button>
             <button type="button" onClick={remove} className="btn-ghost p-1.5" title="Elimina" disabled={busy}>
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} style={{ color: "var(--accent-red-light)" }} />}
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} style={{ color: "var(--danger-text)" }} />}
             </button>
           </div>
         )}
@@ -150,7 +150,7 @@ function PlayerRow({ player, allPlayers, onChange, onDelete, onMerged }: {
             placeholder="collega per l'avatar BGG" />
           <Field label="Immagine URL (facoltativo)" value={img} onChange={e => setImg(e.target.value)}
             placeholder="https://… (ha priorità sull'avatar BGG)" />
-          {err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+          {err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
           <div className="flex items-center gap-2">
             <button type="button" onClick={save} disabled={busy} className="btn-primary text-sm flex items-center gap-1.5">
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Salva
@@ -172,7 +172,7 @@ function PlayerRow({ player, allPlayers, onChange, onDelete, onMerged }: {
           </div>
         </div>
       )}
-      {!editing && err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+      {!editing && err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
     </div>
   );
 }
@@ -226,7 +226,7 @@ function PlaceRow({ place, onChange, onDelete }: {
               <Pencil size={14} style={{ color: "var(--text-muted)" }} />
             </button>
             <button type="button" onClick={remove} className="btn-ghost p-1.5" title="Elimina" disabled={busy}>
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} style={{ color: "var(--accent-red-light)" }} />}
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} style={{ color: "var(--danger-text)" }} />}
             </button>
           </div>
         )}
@@ -237,7 +237,7 @@ function PlaceRow({ place, onChange, onDelete }: {
           <Field label="Nome" value={name} onChange={e => setName(e.target.value)} />
           <Field label="Immagine URL (facoltativo)" value={img} onChange={e => setImg(e.target.value)}
             placeholder="https://…" />
-          {err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+          {err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
           <div className="flex items-center gap-2">
             <button type="button" onClick={save} disabled={busy} className="btn-primary text-sm flex items-center gap-1.5">
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Salva
@@ -247,7 +247,7 @@ function PlaceRow({ place, onChange, onDelete }: {
           </div>
         </div>
       )}
-      {!editing && err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+      {!editing && err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
     </div>
   );
 }
@@ -296,7 +296,7 @@ function NamedSection({ title, api, Icon, initial, placeholder, orphan, empty }:
             {adding ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Aggiungi
           </button>
         </div>
-        {err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+        {err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
       </div>
       {items.length === 0 && <p className="text-sm" style={{ color: "var(--text-muted)" }}>{empty}</p>}
       {items.map(x => (
@@ -362,7 +362,7 @@ function NamedRow({ item, api, Icon, orphan, onChange, onDelete }: {
               <Pencil size={14} style={{ color: "var(--text-muted)" }} />
             </button>
             <button type="button" onClick={remove} className="btn-ghost p-1.5" title="Elimina" disabled={busy}>
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} style={{ color: "var(--accent-red-light)" }} />}
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} style={{ color: "var(--danger-text)" }} />}
             </button>
           </div>
         )}
@@ -371,7 +371,7 @@ function NamedRow({ item, api, Icon, orphan, onChange, onDelete }: {
       {editing && (
         <div className="space-y-2 pt-1">
           <Field label="Nome" value={name} onChange={e => setName(e.target.value)} />
-          {err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+          {err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
           <div className="flex items-center gap-2">
             <button type="button" onClick={save} disabled={busy} className="btn-primary text-sm flex items-center gap-1.5">
               {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Salva
@@ -381,7 +381,7 @@ function NamedRow({ item, api, Icon, orphan, onChange, onDelete }: {
           </div>
         </div>
       )}
-      {!editing && err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+      {!editing && err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
     </div>
   );
 }

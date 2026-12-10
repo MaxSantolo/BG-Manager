@@ -84,7 +84,7 @@ export default function RandomPicker() {
 
       {open && (
         <div className="modal-shell fixed inset-0 z-50 flex items-center justify-center"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "var(--overlay)" }}
           onClick={(e) => e.target === e.currentTarget && close()}>
           <div className="w-full max-w-md rounded-xl shadow-2xl"
             style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)" }}>
@@ -92,7 +92,7 @@ export default function RandomPicker() {
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b" style={{ borderColor: "var(--border)" }}>
               <div className="flex items-center gap-2">
-                <Dice5 size={18} style={{ color: "var(--accent-red-light)" }} />
+                <Dice5 size={18} style={{ color: "var(--accent-text)" }} />
                 <span className="font-semibold" style={{ color: "var(--text-primary)" }}>Cosa gioco stasera?</span>
               </div>
               <button onClick={close} className="btn-ghost p-1.5">
@@ -177,7 +177,7 @@ export default function RandomPicker() {
                       <div className="flex flex-wrap gap-3 mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
                         {game.bggRating && (
                           <span className="flex items-center gap-1">
-                            <Star size={12} fill="var(--accent-red-light)" stroke="none" />
+                            <Star size={12} fill="var(--accent-text)" stroke="none" />
                             {dec(game.bggRating, 1)}
                           </span>
                         )}

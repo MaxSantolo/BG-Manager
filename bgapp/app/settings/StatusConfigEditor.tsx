@@ -127,7 +127,7 @@ export default function StatusConfigEditor() {
                 </button>
                 {!r.builtin && (
                   <button type="button" onClick={() => remove(i)} className="btn-ghost p-1" title="Elimina">
-                    <Trash2 size={14} style={{ color: "var(--accent-red-light)" }} />
+                    <Trash2 size={14} style={{ color: "var(--danger-text)" }} />
                   </button>
                 )}
               </div>
@@ -168,7 +168,7 @@ export default function StatusConfigEditor() {
         ))}
       </div>
 
-      <button type="button" onClick={add} className="btn-ghost text-sm flex items-center gap-1.5" style={{ color: "var(--accent-blue-light)" }}>
+      <button type="button" onClick={add} className="btn-ghost text-sm flex items-center gap-1.5" style={{ color: "var(--accent-text)" }}>
         <Plus size={14} /> Aggiungi stato
       </button>
 
@@ -176,8 +176,8 @@ export default function StatusConfigEditor() {
         <button type="button" onClick={save} disabled={saving} className="btn-primary flex items-center gap-2">
           {saving ? <><Loader2 size={14} className="animate-spin" /> Salvataggio…</> : <><Check size={14} /> Salva stati</>}
         </button>
-        {saved && <span className="text-sm flex items-center gap-1.5" style={{ color: "#4ade80" }}><Check size={14} /> Salvato</span>}
-        {err && <span className="text-sm flex items-center gap-1.5" style={{ color: "var(--accent-red-light)" }}><AlertCircle size={14} /> {err}</span>}
+        {saved && <span className="text-sm flex items-center gap-1.5" style={{ color: "var(--success-text)" }}><Check size={14} /> Salvato</span>}
+        {err && <span className="text-sm flex items-center gap-1.5" style={{ color: "var(--danger-text)" }}><AlertCircle size={14} /> {err}</span>}
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export default function SleeveNeeds({ rows, unmatched, loaded, noCards, total }:
                   <td className="text-right text-sm tabular-nums">{r.todo}</td>
                   <td className="text-right text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>{r.format.quantity}</td>
                   <td className="text-right text-sm tabular-nums font-semibold"
-                    style={{ color: r.buy > 0 ? "var(--accent-red-light)" : "var(--text-muted)" }}>{r.buy > 0 ? r.buy : "—"}</td>
+                    style={{ color: r.buy > 0 ? "var(--warning-text)" : "var(--text-muted)" }}>{r.buy > 0 ? r.buy : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -51,7 +51,7 @@ export default function SleeveNeeds({ rows, unmatched, loaded, noCards, total }:
       )}
       {unmatched.length > 0 && (
         <div className="text-xs space-y-1" style={{ color: "var(--text-muted)" }}>
-          <p style={{ color: "var(--accent-red-light)" }}>Misure senza un formato in magazzino (aggiungilo con «Aggiungi bustina»):</p>
+          <p style={{ color: "var(--warning-text)" }}>Misure senza un formato in magazzino (aggiungilo con «Aggiungi bustina»):</p>
           {unmatched.map((u) => <p key={u.size}><span className="font-mono">{u.size}</span> · {u.cards} carte · {names(u.games)}</p>)}
         </div>
       )}

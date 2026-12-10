@@ -101,7 +101,7 @@ export default function CardsPanel({ gameId, initialSets, initialSetId, initialC
     <div className="card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Layers size={15} style={{ color: "var(--accent-blue-light)" }} />
+          <Layers size={15} style={{ color: "var(--accent-text)" }} />
           <h2 className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>Carte (da BGG)</h2>
           {checkedAt && <span className="text-xs" style={{ color: "var(--text-muted)" }}>controllato il {formatDayNum(checkedAt)}</span>}
         </div>
@@ -159,7 +159,7 @@ export default function CardsPanel({ gameId, initialSets, initialSetId, initialC
                 <span className="text-xs" style={{ color: "var(--text-muted)" }}>già assegnate {assignedBy.get(r.sleeveId)}</span>
               )}
               {!r.sleeveId && (
-                <span className="text-xs" style={{ color: "var(--accent-red-light)" }}>nessun formato vicino in magazzino</span>
+                <span className="text-xs" style={{ color: "var(--warning-text)" }}>nessun formato vicino in magazzino</span>
               )}
             </div>
           ))}

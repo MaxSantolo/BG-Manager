@@ -191,14 +191,14 @@ export default function SettingsForm({
           </div>
           <div className="flex items-center justify-between gap-2 mt-1.5">
             <p className="text-xs flex items-center gap-1.5"
-              style={{ color: storedPw ? "#4ade80" : "var(--text-muted)" }}>
+              style={{ color: storedPw ? "var(--success-text)" : "var(--text-muted)" }}>
               {storedPw
                 ? <><CheckCircle size={12} /> Password salvata (non viene mai mostrata)</>
                 : <><AlertCircle size={12} /> Nessuna password salvata — serve solo per scrivere su BGG</>}
             </p>
             {storedPw && (
               <button type="button" onClick={clearPassword} disabled={saving}
-                className="btn-ghost text-xs flex-shrink-0" style={{ color: "var(--accent-red-light)" }}>
+                className="btn-ghost text-xs flex-shrink-0" style={{ color: "var(--danger-text)" }}>
                 Rimuovi
               </button>
             )}
@@ -223,14 +223,14 @@ export default function SettingsForm({
           </p>
           <div className="flex items-center justify-between gap-2 mt-1.5">
             <p className="text-xs flex items-center gap-1.5"
-              style={{ color: storedCookie ? "#4ade80" : "var(--text-muted)" }}>
+              style={{ color: storedCookie ? "var(--success-text)" : "var(--text-muted)" }}>
               {storedCookie
                 ? <><CheckCircle size={12} /> Cookie salvato (non viene mai mostrato)</>
                 : <><AlertCircle size={12} /> Nessun cookie — le scritture su BGG non sono attive</>}
             </p>
             {storedCookie && (
               <button type="button" onClick={clearCookie} disabled={saving}
-                className="btn-ghost text-xs flex-shrink-0" style={{ color: "var(--accent-red-light)" }}>
+                className="btn-ghost text-xs flex-shrink-0" style={{ color: "var(--danger-text)" }}>
                 Rimuovi
               </button>
             )}
@@ -262,7 +262,7 @@ export default function SettingsForm({
             className="relative flex-shrink-0 rounded-full transition-colors"
             style={{
               width: 42, height: 24,
-              backgroundColor: autoSync ? "var(--accent-red)" : "var(--bg-input)",
+              backgroundColor: autoSync ? "var(--accent)" : "var(--bg-input)",
               border: "1px solid var(--border-light)",
             }}
           >
@@ -272,7 +272,7 @@ export default function SettingsForm({
                 width: 16, height: 16,
                 transform: "translateY(-50%)",
                 left: autoSync ? 22 : 4,
-                backgroundColor: "var(--text-primary)",
+                backgroundColor: autoSync ? "var(--on-accent)" : "var(--text-muted)",
               }}
             />
           </button>
@@ -292,7 +292,7 @@ export default function SettingsForm({
 
         {syncMsg && (
           <div className="flex items-start gap-2 text-sm"
-            style={{ color: syncMsg.ok ? "#4ade80" : "var(--accent-red-light)" }}>
+            style={{ color: syncMsg.ok ? "var(--success-text)" : "var(--danger-text)" }}>
             {syncMsg.ok
               ? <CheckCircle size={15} className="flex-shrink-0 mt-0.5" />
               : <AlertCircle size={15} className="flex-shrink-0 mt-0.5" />}
@@ -308,12 +308,12 @@ export default function SettingsForm({
             : <><Save size={14} /> Salva impostazioni</>}
         </button>
         {saved && (
-          <div className="flex items-center gap-1.5 text-sm" style={{ color: "#4ade80" }}>
+          <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--success-text)" }}>
             <CheckCircle size={14} /> Salvato
           </div>
         )}
         {saveErr && (
-          <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--accent-red-light)" }}>
+          <div className="flex items-center gap-1.5 text-sm" style={{ color: "var(--danger-text)" }}>
             <AlertCircle size={14} /> {saveErr}
           </div>
         )}

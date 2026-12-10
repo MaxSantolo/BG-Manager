@@ -7,6 +7,8 @@ import {
   Settings, Users, Sparkles, Truck, HandCoins, Swords, House, X, type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
+import ThemeSwitch, { applyTheme } from "./ThemeSwitch";
+import type { Theme } from "@/lib/theme";
 
 interface Item { href: string; label: string; icon: LucideIcon; children?: Item[] }
 
@@ -65,14 +67,9 @@ function NavLink({ item, pathname, sub, onNavigate }: {
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-2.5 rounded-md font-medium transition-colors ${sub ? "px-2.5 py-1.5 text-sm" : "px-2.5 py-2 text-sm"}`}
-      style={{
-        backgroundColor: active ? "rgba(192, 52, 52, 0.16)" : "transparent",
-        color: active ? "var(--text-primary)" : "var(--text-secondary)",
-        boxShadow: active ? "inset 0 0 0 1px rgba(244, 125, 116, 0.25)" : "none",
-      }}
+      className={`tab flex items-center gap-2.5 rounded-md font-medium ${sub ? "px-2.5 py-1.5 text-sm" : "px-2.5 py-2 text-sm"}`}
     >
-      <Icon size={sub ? 14 : 16} style={{ color: active ? "var(--accent-red-light)" : "var(--text-muted)" }} />
+      <Icon size={sub ? 14 : 16} />
       {item.label}
     </Link>
   );
@@ -108,21 +105,23 @@ function NavGroups({ pathname, onNavigate }: { pathname: string; onNavigate?: ()
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2" style={{ color: "var(--accent-red-light)" }}>
+    <Link href="/" className="flex items-center gap-2" style={{ color: "var(--accent-text)" }}>
       <Dice5 size={22} strokeWidth={2.5} />
       <span className="font-bold text-lg tracking-tight" style={{ color: "var(--text-primary)" }}>BG Manager</span>
     </Link>
   );
 }
 
-function FooterLinks({ pathname, onNavigate, onLogout }: {
+function FooterLinks({ pathname, onNavigate, onLogout, theme, onTheme }: {
   pathname: string; onNavigate?: () => void; onLogout: () => void;
+  theme: Theme; onTheme: (t: Theme) => void;
 }) {
   return (
     <div className="space-y-0.5 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
+      <div className="px-1 pb-2"><ThemeSwitch value={theme} onChange={onTheme} /></div>
       <NavLink item={{ href: "/settings", label: "Impostazioni", icon: Settings }} pathname={pathname} onNavigate={onNavigate} />
       <button type="button" onClick={onLogout}
-        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium btn-ghost"
+        className="w-full flex items-center justify-start gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium btn-ghost"
         style={{ color: "var(--text-muted)" }}>
         <LogOut size={16} /> Esci
       </button>
@@ -130,10 +129,12 @@ function FooterLinks({ pathname, onNavigate, onLogout }: {
   );
 }
 
-export default function Navigation() {
+export default function Navigation({ theme: initialTheme }: { theme: Theme }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState(initialTheme);
+  const chooseTheme = (t: Theme) => { setTheme(t); applyTheme(t); };
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -145,19 +146,19 @@ export default function Navigation() {
     <>
       {/* Desktop (≥1024px): barra laterale fissa a tutta altezza */}
       <aside
-        className="hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-0 h-screen px-3 py-4 gap-5 overflow-y-auto"
+        className="chrome hidden lg:flex flex-col w-56 flex-shrink-0 sticky top-0 h-screen px-3 py-4 gap-5 overflow-y-auto"
         style={{ backgroundColor: "var(--bg-card)", borderRight: "1px solid var(--border)" }}
       >
         <div className="px-2.5"><Brand /></div>
         <nav className="flex-1" aria-label="Menu principale">
           <NavGroups pathname={pathname} />
         </nav>
-        <FooterLinks pathname={pathname} onLogout={handleLogout} />
+        <FooterLinks pathname={pathname} onLogout={handleLogout} theme={theme} onTheme={chooseTheme} />
       </aside>
 
       {/* Mobile e tablet: barra in alto + menu a scomparsa con gli stessi gruppi */}
       <header
-        className="lg:hidden safe-top"
+        className="chrome lg:hidden safe-top"
         style={{ backgroundColor: "var(--bg-card)", borderBottom: "1px solid var(--border)" }}
       >
         <div className="px-4 flex items-center justify-between h-14">
@@ -169,7 +170,7 @@ export default function Navigation() {
         </div>
 
         {open && (
-          <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setOpen(false)}>
+          <div className="fixed inset-0 z-40" style={{ backgroundColor: "var(--overlay)" }} onClick={() => setOpen(false)}>
             <div
               className="safe-top absolute top-0 left-0 w-72 max-w-[85vw] h-full shadow-2xl p-4 flex flex-col gap-5 overflow-y-auto"
               style={{ backgroundColor: "var(--bg-card)", borderRight: "1px solid var(--border)" }}
@@ -185,7 +186,7 @@ export default function Navigation() {
                 <NavGroups pathname={pathname} onNavigate={() => setOpen(false)} />
               </nav>
               <FooterLinks pathname={pathname} onNavigate={() => setOpen(false)}
-                onLogout={() => { setOpen(false); handleLogout(); }} />
+                onLogout={() => { setOpen(false); handleLogout(); }} theme={theme} onTheme={chooseTheme} />
             </div>
           </div>
         )}

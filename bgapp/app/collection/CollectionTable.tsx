@@ -192,11 +192,7 @@ export default function CollectionTable({
           style={{ border: "1px solid var(--border)" }}>
           {([["list", List, "Elenco"], ["covers", LayoutGrid, "Copertine"]] as const).map(([v, Icon, label]) => (
             <button key={v} type="button" onClick={() => onView(v)} aria-pressed={view === v} title={label}
-              className="px-2.5 py-1.5 text-xs inline-flex items-center gap-1.5"
-              style={{
-                backgroundColor: view === v ? "rgba(192, 52, 52, 0.16)" : "transparent",
-                color: view === v ? "var(--text-primary)" : "var(--text-muted)",
-              }}>
+              className="tab px-2.5 py-1.5 text-xs inline-flex items-center gap-1.5">
               <Icon size={13} /> {label}
             </button>
           ))}
@@ -212,7 +208,7 @@ export default function CollectionTable({
           </button>
         )}
         {csv.state === "error" && (
-          <span className="text-xs inline-flex items-center gap-1" style={{ color: "var(--accent-red-light)" }}>
+          <span className="text-xs inline-flex items-center gap-1" style={{ color: "var(--danger-text)" }}>
             <AlertCircle size={13} /> Esportazione non riuscita
           </span>
         )}

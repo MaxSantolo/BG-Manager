@@ -16,7 +16,7 @@ export default async function SoldPage() {
     <div className="space-y-4">
       <div>
         <div className="flex items-center gap-2">
-          <HandCoins size={20} style={{ color: "var(--accent-red-light)" }} />
+          <HandCoins size={20} style={{ color: "var(--accent-text)" }} />
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Venduti</h1>
         </div>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>

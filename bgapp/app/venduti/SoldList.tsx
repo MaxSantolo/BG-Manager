@@ -35,7 +35,7 @@ export default function SoldList({ games }: { games: Sold[] }) {
         <Stat label="Incassato" value={eur(revenue)} />
         <Stat label="Speso per comprarli" value={eur(spent)} />
         <Stat label={pl >= 0 ? "Guadagno" : "Perdita"} value={signedEur(pl)}
-          color={pl >= 0 ? "#4ade80" : "var(--accent-red-light)"} />
+          color={pl >= 0 ? "var(--success-text)" : "var(--danger-text)"} />
       </div>
 
       <div className="relative">
@@ -68,7 +68,7 @@ export default function SoldList({ games }: { games: Sold[] }) {
                   <div>venduto <strong style={{ color: "var(--text-primary)" }}>{g.salePrice != null ? eur(g.salePrice) : "—"}</strong></div>
                   <div>pagato {g.cost != null ? eur(g.cost) : "—"}</div>
                   {gain != null && (
-                    <div style={{ color: gain >= 0 ? "#4ade80" : "var(--accent-red-light)" }}>
+                    <div style={{ color: gain >= 0 ? "var(--success-text)" : "var(--danger-text)" }}>
                       {signedEur(gain)}
                     </div>
                   )}

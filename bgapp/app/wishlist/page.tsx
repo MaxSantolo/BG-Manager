@@ -68,7 +68,7 @@ export default async function WishlistPage({
             <Link
               key={game.id}
               href={`/wishlist/${game.id}`}
-              className="card hover:border-accent-blue-light transition-colors flex gap-3"
+              className="card hover:border-accent transition-colors flex gap-3"
               style={{ textDecoration: "none" }}
             >
               {game.thumbnail && (
@@ -91,8 +91,8 @@ export default async function WishlistPage({
                     <Star
                       key={i}
                       size={12}
-                      fill={i < (game.desirability ?? 0) ? "var(--accent-red-light)" : "transparent"}
-                      stroke={i < (game.desirability ?? 0) ? "var(--accent-red-light)" : "var(--text-muted)"}
+                      fill={i < (game.desirability ?? 0) ? "var(--accent-text)" : "transparent"}
+                      stroke={i < (game.desirability ?? 0) ? "var(--accent-text)" : "var(--text-muted)"}
                     />
                   ))}
                 </div>

@@ -84,29 +84,12 @@ function YearChart({ data, startLabel }: { data: YearData[]; startLabel: string 
               {" · "}{num(d.sold)} {d.sold === 1 ? "venduto" : "venduti"}
             </span>
           </div>
-          {bar(d.cost, "var(--accent-blue-light)", "Spesa")}
-          {bar(d.revenue, "var(--accent-red)", "Incasso")}
+          {bar(d.cost, "var(--chart-1)", "Spesa")}
+          {bar(d.revenue, "var(--chart-2)", "Incasso")}
         </div>
       ))}
     </div>
   );
-}
-
-const HASH_PALETTE = ["#2f6f4f", "#8a6d3b", "#5c3a5d", "#3a5d6f", "#6f3a3a", "#4a5d3a"];
-function statusColor(key: string) {
-  const map: Record<string, string> = {
-    InCollezione: "var(--accent-blue-light)",
-    InVendita: "#b8860b",
-    Preordinato: "#7b4fa6",
-    Venduto: "var(--accent-red)",
-    GiocatoEsterno: "var(--text-muted)",
-    Altri: "var(--text-muted)",
-  };
-  if (map[key]) return map[key];
-  // Custom statuses (configurable) get a stable, distinct colour instead of grey.
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
-  return HASH_PALETTE[h % HASH_PALETTE.length];
 }
 
 export default function Charts({ byStatus, typeBreakdown, years, coverage: cv, topExpensive, topSleeves }: Props) {
@@ -124,12 +107,15 @@ export default function Charts({ byStatus, typeBreakdown, years, coverage: cv, t
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card title="Distribuzione per stato" note="Tutti i giochi registrati, venduti compresi.">
-        <HBarChart data={byStatus.map((s) => ({ ...s, color: statusColor(s.key) }))} />
+        {/* Una misura sola su categorie già etichettate: un colore solo. Colorare per
+            stato non reggeva (blu e viola, entrambi tra le tinte degli stati,
+            sono indistinguibili anche senza daltonismo) e non aggiungeva nulla. */}
+        <HBarChart data={byStatus.map((s) => ({ ...s, color: "var(--accent)" }))} />
       </Card>
 
       <Card title="Tipi di gioco" note="Solo i giochi in casa.">
         <HBarChart data={Object.entries(typeBreakdown).map(([label, value]) => ({
-          key: label, label, value, color: "var(--accent-red)" }))} />
+          key: label, label, value, color: "var(--accent)" }))} />
       </Card>
 
       <Card title="Acquisti e vendite per anno" note={yearNote} className="lg:col-span-2">

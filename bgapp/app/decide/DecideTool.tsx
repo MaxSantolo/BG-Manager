@@ -47,13 +47,7 @@ const PLAYERS = ["", "1", "2", "3", "4", "5", "6"];
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick}
-      className="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-      style={{
-        backgroundColor: active ? "var(--accent-red)" : "var(--bg-elevated)",
-        color: active ? "var(--text-primary)" : "var(--text-secondary)",
-        border: `1px solid ${active ? "var(--accent-red)" : "var(--border)"}`,
-      }}>
+    <button type="button" onClick={onClick} aria-pressed={active} className="chip">
       {children}
     </button>
   );
@@ -206,7 +200,7 @@ export default function DecideTool() {
             {unknown!.weight > 0 && unknown!.time > 0 && " e "}
             {unknown!.time > 0 && `${unknown!.time} senza durata`}
             {" "}non compaiono con questi filtri: mancano i dati BGG. Usa
-            {" "}<Link href="/collection" className="underline" style={{ color: "var(--accent-blue-light)" }}>
+            {" "}<Link href="/collection" className="underline" style={{ color: "var(--accent-text)" }}>
               Arricchisci da BGG
             </Link> nella collezione per completarli.
           </span>
@@ -216,12 +210,12 @@ export default function DecideTool() {
       {/* the draw */}
       {picked && (
         <div className="card flex items-center gap-4"
-          style={{ border: "1px solid var(--accent-red)" }}>
+          style={{ border: "1px solid var(--accent)" }}>
           {picked.thumbnail && (
             <RemoteImage src={picked.thumbnail} alt="" className="w-20 h-20 object-contain rounded flex-shrink-0" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="eyebrow mb-0.5" style={{ color: "var(--accent-red-light)" }}>
+            <p className="eyebrow mb-0.5" style={{ color: "var(--accent-text)" }}>
               Stasera si gioca a
             </p>
             <Link href={`/collection/${picked.id}`}
@@ -258,7 +252,7 @@ export default function DecideTool() {
           {games.map(g => (
             <Link key={g.id} href={`/collection/${g.id}`}
               className="card flex items-center gap-3 hover:opacity-80 transition-opacity"
-              style={picked?.id === g.id ? { border: "1px solid var(--accent-red)" } : undefined}>
+              style={picked?.id === g.id ? { border: "1px solid var(--accent)" } : undefined}>
               {g.thumbnail ? (
                 <RemoteImage src={g.thumbnail} alt="" className="w-12 h-12 object-contain rounded flex-shrink-0" />
               ) : (

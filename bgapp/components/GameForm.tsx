@@ -318,14 +318,14 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
 
       {duplicate && (
         <div className="card flex items-start gap-2 text-sm"
-          style={{ borderLeft: "3px solid var(--accent-red)", color: "var(--text-secondary)" }}>
-          <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" style={{ color: "var(--accent-red-light)" }} />
+          style={{ borderLeft: "3px solid var(--warning-text)", color: "var(--text-secondary)" }}>
+          <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" style={{ color: "var(--warning-text)" }} />
           <div className="flex-1">
             Questo gioco è già {duplicate.kind === "collection" ? "in collezione" : "nella wishlist"}:{" "}
             <Link
               href={`/${duplicate.kind === "collection" ? "collection" : "wishlist"}/${duplicate.id}`}
               className="underline font-medium"
-              style={{ color: "var(--accent-blue-light)" }}>
+              style={{ color: "var(--accent-text)" }}>
               {duplicate.name}
             </Link>
             {duplicate.status && <span style={{ color: "var(--text-muted)" }}> · {duplicate.status}</span>}
@@ -353,7 +353,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
               </a>
               <button type="button" onClick={refreshFromBgg} disabled={saving}
                 className="btn-ghost p-1.5 text-xs flex items-center gap-1"
-                style={{ color: "var(--accent-blue-light)" }}>
+                style={{ color: "var(--accent-text)" }}>
                 {saving ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Aggiorna
               </button>
             </div>
@@ -599,7 +599,7 @@ export default function GameForm({ mode, initialData, id, returnUrl }: Props) {
         {id && (
           <button type="button" onClick={handleDelete}
             className="ml-auto text-sm px-3 py-1.5 rounded border transition-colors"
-            style={{ borderColor: "var(--accent-red)", color: "var(--accent-red-light)" }}>
+            style={{ borderColor: "var(--danger)", color: "var(--danger-text)" }}>
             Elimina
           </button>
         )}

@@ -70,7 +70,7 @@ export default function PlaysImporter({ initialUsername }: Props) {
 
       {open && (
         <div className="modal-shell fixed inset-0 z-50 flex items-center justify-center"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "var(--overlay)" }}
           onClick={(e) => e.target === e.currentTarget && close()}>
           <div className="w-full max-w-sm rounded-xl shadow-2xl"
             style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)" }}>
@@ -86,7 +86,7 @@ export default function PlaysImporter({ initialUsername }: Props) {
               {!hasSaved && (
                 <>
                   <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    Inserisci le credenziali, oppure salvale nelle <Link href="/settings" className="underline" style={{ color: "var(--accent-blue-light)" }}>impostazioni</Link> per non doverle reinserire.
+                    Inserisci le credenziali, oppure salvale nelle <Link href="/settings" className="underline" style={{ color: "var(--accent-text)" }}>impostazioni</Link> per non doverle reinserire.
                   </p>
                   <div>
                     <label className="field-label"
@@ -127,12 +127,12 @@ export default function PlaysImporter({ initialUsername }: Props) {
                 </div>
               )}
               {status === "done" && (
-                <div className="flex items-center gap-2 text-sm" style={{ color: "#4ade80" }}>
+                <div className="flex items-center gap-2 text-sm" style={{ color: "var(--success-text)" }}>
                   <CheckCircle size={15} className="flex-shrink-0" /> {message}
                 </div>
               )}
               {status === "error" && (
-                <div className="flex items-start gap-2 text-sm" style={{ color: "var(--accent-red-light)" }}>
+                <div className="flex items-start gap-2 text-sm" style={{ color: "var(--danger-text)" }}>
                   <AlertCircle size={15} className="flex-shrink-0 mt-0.5" /> {message}
                 </div>
               )}

@@ -69,7 +69,7 @@ export default function LocationPicker({ value, onChange }: Props) {
             <X size={14} />
           </button>
         </div>
-        {err && <p className="text-xs" style={{ color: "var(--accent-red-light)" }}>{err}</p>}
+        {err && <p className="text-xs" style={{ color: "var(--danger-text)" }}>{err}</p>}
       </div>
     );
   }
@@ -85,7 +85,7 @@ export default function LocationPicker({ value, onChange }: Props) {
         {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
       <button type="button" onClick={() => setCreating(true)}
-        className="btn-ghost text-xs whitespace-nowrap" style={{ color: "var(--accent-blue-light)" }}>
+        className="btn-ghost text-xs whitespace-nowrap" style={{ color: "var(--accent-text)" }}>
         <Plus size={13} /> Nuova
       </button>
     </div>

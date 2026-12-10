@@ -96,7 +96,7 @@ export default async function PlaysPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="card text-center space-y-1">
-          <Dices size={20} className="mx-auto" style={{ color: "var(--accent-blue-light)" }} />
+          <Dices size={20} className="mx-auto" style={{ color: "var(--accent-text)" }} />
           <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{totalSessions}</p>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Partite giocate</p>
         </div>
@@ -108,7 +108,7 @@ export default async function PlaysPage() {
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Ore di gioco</p>
         </div>
         <div className="card text-center space-y-1">
-          <Trophy size={20} className="mx-auto" style={{ color: "var(--accent-red-light)" }} />
+          <Trophy size={20} className="mx-auto" style={{ color: "var(--accent-text)" }} />
           <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{uniqueGames}</p>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Giochi diversi</p>
         </div>
@@ -188,7 +188,7 @@ export default async function PlaysPage() {
                       {collId ? (
                         <Link href={`/collection/${collId}`}
                           className="text-sm font-medium truncate block"
-                          style={{ color: "var(--accent-blue-light)", textDecoration: "none" }}>
+                          style={{ color: "var(--accent-text)", textDecoration: "none" }}>
                           {play.gameName}
                         </Link>
                       ) : (

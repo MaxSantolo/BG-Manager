@@ -119,19 +119,19 @@ export default function LoanManager({ gameId, initialLoans }: Props) {
     <div className="card space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BookOpen size={15} style={{ color: "var(--accent-blue-light)" }} />
+          <BookOpen size={15} style={{ color: "var(--accent-text)" }} />
           <h2 className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>
             Prestiti
           </h2>
           {active.length > 0 && (
             <span className="text-xs px-2 py-0.5 rounded-full font-semibold"
-              style={{ backgroundColor: "var(--accent-red)", color: "white" }}>
+              style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}>
               {active.length} attiv{active.length > 1 ? "i" : "o"}
             </span>
           )}
         </div>
         <button onClick={() => setShowForm((v) => !v)} className="btn-ghost text-xs flex items-center gap-1"
-          style={{ color: "var(--accent-blue-light)" }}>
+          style={{ color: "var(--accent-text)" }}>
           <Plus size={13} /> Aggiungi prestito
         </button>
       </div>
@@ -154,7 +154,7 @@ export default function LoanManager({ gameId, initialLoans }: Props) {
                   {matches.map((r) => (
                     <button key={r.id} type="button"
                       onMouseDown={(e) => { e.preventDefault(); setBorrower(r.name); setSuggest(false); }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-white/5">
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-left hover:bg-hover">
                       <Avatar name={r.name} url={r.avatarUrl} size={20} />
                       <span style={{ color: "var(--text-primary)" }}>{r.name}</span>
                     </button>
@@ -209,12 +209,12 @@ export default function LoanManager({ gameId, initialLoans }: Props) {
               <div className="flex gap-1 flex-shrink-0">
                 <button onClick={() => markReturned(l.id)} disabled={busyId === l.id}
                   className="btn-ghost p-1.5 text-xs flex items-center gap-1"
-                  title="Segna come restituito" style={{ color: "var(--accent-blue-light)" }}>
+                  title="Segna come restituito" style={{ color: "var(--accent-text)" }}>
                   <RotateCcw size={13} />
                 </button>
                 <button onClick={() => deleteLoan(l.id)} disabled={busyId === l.id} className="btn-ghost p-1.5"
                   title="Elimina">
-                  <Trash2 size={13} style={{ color: "var(--accent-red-light)" }} />
+                  <Trash2 size={13} style={{ color: "var(--danger-text)" }} />
                 </button>
               </div>
             </div>

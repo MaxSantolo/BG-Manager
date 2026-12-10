@@ -100,7 +100,7 @@ export default function AllLoans({ initialLoans }: { initialLoans: Loan[] }) {
                   <div className="flex-1 min-w-0">
                     {l.game ? (
                       <Link href={`/collection/${l.game.id}`} className="text-sm font-medium truncate block"
-                        style={{ color: "var(--accent-blue-light)", textDecoration: "none" }}>
+                        style={{ color: "var(--accent-text)", textDecoration: "none" }}>
                         {l.game.name}
                       </Link>
                     ) : (
@@ -118,12 +118,12 @@ export default function AllLoans({ initialLoans }: { initialLoans: Loan[] }) {
                   <div className="flex gap-1 flex-shrink-0">
                     <button onClick={() => markReturned(l.id)} disabled={busyId === l.id}
                       className="btn-ghost p-1.5" title="Segna come restituito"
-                      style={{ color: "var(--accent-blue-light)" }}>
+                      style={{ color: "var(--accent-text)" }}>
                       <RotateCcw size={14} />
                     </button>
                     <button onClick={() => deleteLoan(l.id)} disabled={busyId === l.id}
                       className="btn-ghost p-1.5" title="Elimina">
-                      <Trash2 size={14} style={{ color: "var(--accent-red-light)" }} />
+                      <Trash2 size={14} style={{ color: "var(--danger-text)" }} />
                     </button>
                   </div>
                 </div>

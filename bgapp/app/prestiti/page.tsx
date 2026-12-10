@@ -23,7 +23,7 @@ export default async function LoansPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <BookOpen size={20} style={{ color: "var(--accent-blue-light)" }} />
+        <BookOpen size={20} style={{ color: "var(--accent-text)" }} />
         <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Prestiti</h1>
       </div>
       <AllLoans initialLoans={serialised} />

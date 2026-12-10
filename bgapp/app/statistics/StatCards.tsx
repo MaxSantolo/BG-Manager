@@ -37,7 +37,7 @@ function StatCard({ label, value, sub, accent, color, href }: {
   label: string; value: string; sub?: string; accent?: boolean; color?: string; href?: string;
 }) {
   const body = (
-    <div className="card h-full" style={{ borderLeft: accent ? "3px solid var(--accent-red)" : undefined }}>
+    <div className="card h-full" style={{ borderLeft: accent ? "3px solid var(--accent)" : undefined }}>
       <p className="eyebrow mb-1" style={{ color: "var(--text-secondary)" }}>{label}</p>
       <p className="text-2xl font-bold tabular-nums" style={{ color: color ?? "var(--text-primary)" }}>{value}</p>
       {sub && <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>{sub}</p>}
@@ -92,7 +92,7 @@ export default function StatCards({ collection: c, plays: p, money: m }: Props) 
           <StatCard label="Valore in casa" value={eur(m.collectionValue)} sub="quanto sono costati i giochi in casa" />
           <StatCard label="Incassato" value={eur(m.totalSaleRevenue)} sub={`da ${num(m.soldCount)} giochi venduti`} href="/venduti" />
           <StatCard label={m.totalProfit >= 0 ? "Guadagno vendite" : "Perdita vendite"} value={signedEur(m.totalProfit)}
-            color={m.totalProfit >= 0 ? "#4ade80" : "var(--accent-red-light)"} sub="incassato meno quanto li avevi pagati" />
+            color={m.totalProfit >= 0 ? "var(--success-text)" : "var(--danger-text)"} sub="incassato meno quanto li avevi pagati" />
           <StatCard label="Spesa al giorno" value={eur(m.dailySpend)} sub={`dal ${m.startDate} · ${num(m.daysOwned)} giorni`} />
         </div>
       </Section>

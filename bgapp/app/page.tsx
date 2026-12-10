@@ -142,12 +142,12 @@ export default async function Home() {
       {/* Stat cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Link href="/collection" className="card text-center space-y-1" style={{ textDecoration: "none" }}>
-          <Library size={22} className="mx-auto" style={{ color: "var(--accent-blue-light)" }} />
+          <Library size={22} className="mx-auto" style={{ color: "var(--accent-text)" }} />
           <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{totalGames}</p>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Giochi</p>
         </Link>
         <Link href="/wishlist" className="card text-center space-y-1" style={{ textDecoration: "none" }}>
-          <Heart size={22} className="mx-auto" style={{ color: "var(--accent-red-light)" }} />
+          <Heart size={22} className="mx-auto" style={{ color: "var(--accent-text)" }} />
           <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{wishlistCount}</p>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Wishlist</p>
         </Link>
@@ -158,7 +158,7 @@ export default async function Home() {
         </Link>
         <Link href="/prestiti" className="card text-center space-y-1" style={{ textDecoration: "none" }}>
           <BookOpen size={22} className="mx-auto"
-            style={{ color: loans.length > 0 ? "var(--accent-red-light)" : "var(--text-muted)" }} />
+            style={{ color: loans.length > 0 ? "var(--warning-text)" : "var(--text-muted)" }} />
           <p className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>{loans.length}</p>
           <p className="text-xs" style={{ color: "var(--text-secondary)" }}>Prestiti attivi</p>
         </Link>
@@ -178,7 +178,7 @@ export default async function Home() {
                     {l.game.name} <span style={{ color: "var(--text-muted)" }}>· a {l.borrower}</span>
                   </span>
                   <span className="text-xs whitespace-nowrap"
-                    style={{ color: out > 30 ? "var(--accent-red-light)" : "var(--text-secondary)" }}>
+                    style={{ color: out > 30 ? "var(--warning-text)" : "var(--text-secondary)" }}>
                     {out === 0 ? "da oggi" : `da ${giorni(out)}`}
                   </span>
                 </Link>
@@ -241,7 +241,7 @@ export default async function Home() {
                 const collId = p.gameId ?? (p.bggGameId ? byBgg.get(p.bggGameId) : undefined);
                 const name = (
                   <span className="text-sm font-medium truncate block"
-                    style={{ color: collId ? "var(--accent-blue-light)" : "var(--text-primary)" }}>
+                    style={{ color: collId ? "var(--accent-text)" : "var(--text-primary)" }}>
                     {p.gameName}{p.quantity > 1 && <span style={{ color: "var(--text-muted)" }}> ×{p.quantity}</span>}
                   </span>
                 );
@@ -284,12 +284,12 @@ export default async function Home() {
                         <p className="text-xs truncate" style={{ color: "var(--text-muted)" }}>
                           {g.preorderSource?.name ?? "fonte non indicata"}
                           {!g.preorderPaid && g.cost != null && g.cost > 0 && (
-                            <span style={{ color: "var(--accent-red-light)" }}> · da pagare {eur(g.cost)}</span>
+                            <span style={{ color: "var(--warning-text)" }}> · da pagare {eur(g.cost)}</span>
                           )}
                         </p>
                       </div>
                       <span className="text-xs whitespace-nowrap"
-                        style={{ color: eta.late ? "var(--accent-red-light)" : "var(--text-secondary)", fontWeight: eta.late ? 600 : 400 }}>
+                        style={{ color: eta.late ? "var(--warning-text)" : "var(--text-secondary)", fontWeight: eta.late ? 600 : 400 }}>
                         {eta.text}
                       </span>
                     </Link>
@@ -302,7 +302,7 @@ export default async function Home() {
                 </span>
                 <span>
                   Ancora da pagare{" "}
-                  <strong style={{ color: toPay > 0 ? "var(--accent-red-light)" : "var(--text-primary)" }}>{eur(toPay)}</strong>
+                  <strong style={{ color: toPay > 0 ? "var(--warning-text)" : "var(--text-primary)" }}>{eur(toPay)}</strong>
                 </span>
               </div>
             </>
@@ -316,7 +316,7 @@ export default async function Home() {
               Aggiunti di recente
             </h2>
             <Link href="/collection/new" className="btn-ghost text-xs flex items-center gap-1"
-              style={{ color: "var(--accent-blue-light)" }}>
+              style={{ color: "var(--accent-text)" }}>
               <Plus size={12} /> Aggiungi
             </Link>
           </div>

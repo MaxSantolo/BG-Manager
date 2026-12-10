@@ -236,14 +236,14 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
 
       {open && (
         <div className="modal-shell fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "var(--overlay)" }}
           onClick={(e) => e.target === e.currentTarget && close()}>
           <div className="w-full max-w-lg rounded-xl shadow-2xl my-4"
             style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)" }}>
 
             <div className="flex items-center justify-between p-4 border-b" style={{ borderColor: "var(--border)" }}>
               <div className="flex items-center gap-2">
-                <Trophy size={16} style={{ color: "var(--accent-red-light)" }} />
+                <Trophy size={16} style={{ color: "var(--accent-text)" }} />
                 <span className="font-semibold" style={{ color: "var(--text-primary)" }}>Registra partita</span>
               </div>
               <button onClick={close} className="btn-ghost p-1.5">
@@ -286,7 +286,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                           <span className="text-xs" style={{ color: "var(--text-muted)" }}>Gioco non in collezione</span>
                           <button type="button"
                             onClick={() => { setGameId(""); setBggPicked(null); setBggQuery(""); setFreeGameName(""); }}
-                            className="btn-ghost text-xs" style={{ color: "var(--accent-blue-light)" }}>
+                            className="btn-ghost text-xs" style={{ color: "var(--accent-text)" }}>
                             ← Dalla collezione
                           </button>
                         </div>
@@ -313,7 +313,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                             {bggResults.map(r => (
                               <button key={r.id} type="button"
                                 onClick={() => pickBggGame(r.id)}
-                                className="w-full text-left px-3 py-1.5 hover:bg-white/5 flex items-center justify-between gap-2">
+                                className="w-full text-left px-3 py-1.5 hover:bg-hover flex items-center justify-between gap-2">
                                 <span style={{ color: "var(--text-primary)" }}>{r.name}</span>
                                 {r.year && <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>{r.year}</span>}
                               </button>
@@ -362,7 +362,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                             {gameMatches.map(g => (
                               <button key={g.id} type="button"
                                 onClick={() => { setGameId(g.id); setGameQuery(""); }}
-                                className="w-full text-left px-3 py-1.5 hover:bg-white/5 flex items-center gap-2">
+                                className="w-full text-left px-3 py-1.5 hover:bg-hover flex items-center gap-2">
                                 {g.thumbnail
                                   ? <RemoteImage src={g.thumbnail} alt="" className="w-6 h-6 object-contain rounded flex-shrink-0" />
                                   : <div className="w-6 h-6 rounded flex-shrink-0" style={{ backgroundColor: "var(--bg-card)" }} />}
@@ -378,7 +378,7 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                         )}
                         <button type="button"
                           onClick={() => { setGameId("other"); setGameQuery(""); setFreeGameName(""); }}
-                          className="btn-ghost text-xs flex items-center gap-1" style={{ color: "var(--accent-blue-light)" }}>
+                          className="btn-ghost text-xs flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
                           <Plus size={11} /> Gioco non in collezione (cerca su BGG)
                         </button>
                       </>
@@ -396,9 +396,9 @@ export default function LogPlayModal({ games, bggUsername, preselectedGame }: Pr
                   <div className="flex items-start gap-2 text-sm p-3 rounded-lg"
                     style={{ backgroundColor: "var(--bg-elevated)" }}>
                     {result.ok
-                      ? <CheckCircle size={15} className="flex-shrink-0 mt-0.5" style={{ color: "#4ade80" }} />
-                      : <AlertCircle size={15} className="flex-shrink-0 mt-0.5" style={{ color: "var(--accent-red-light)" }} />}
-                    <span style={{ color: result.ok ? "#4ade80" : "var(--accent-red-light)" }}>{result.msg}</span>
+                      ? <CheckCircle size={15} className="flex-shrink-0 mt-0.5" style={{ color: "var(--success-text)" }} />
+                      : <AlertCircle size={15} className="flex-shrink-0 mt-0.5" style={{ color: "var(--danger-text)" }} />}
+                    <span style={{ color: result.ok ? "var(--success-text)" : "var(--danger-text)" }}>{result.msg}</span>
                   </div>
                 )}
               </div>

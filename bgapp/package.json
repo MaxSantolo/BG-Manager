@@ -7,7 +7,7 @@
     "build": "npx prisma generate && next build",
     "db:drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script --exit-code",
     "start": "TZ=UTC next start",
-    "lint": "eslint --max-warnings=0",
+    "lint": "node scripts/check-contrast.mjs && eslint --max-warnings=0",
     "db:migrate": "npx prisma migrate deploy",
     "db:generate": "npx prisma generate",
     "bgg:cookie": "node scripts/bgg-cookie.cjs"

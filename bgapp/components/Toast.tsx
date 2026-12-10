@@ -29,9 +29,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className="flex items-center gap-2 px-4 py-3 rounded-lg shadow-xl text-sm font-medium pointer-events-auto"
             style={{
-              backgroundColor: t.type === "success" ? "#14532d" : "var(--accent-red)",
+              backgroundColor: t.type === "success" ? "var(--success)" : "var(--danger)",
               color: "white",
-              border: `1px solid ${t.type === "success" ? "#166534" : "var(--accent-red-hover)"}`,
+              border: `1px solid ${t.type === "success" ? "var(--success)" : "var(--danger)"}`,
               animation: "slideIn 0.2s ease-out",
             }}
           >

@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { dec, num } from "@/lib/format";
 
-// Coppia validata (dataviz validate_palette, tema scuro su --bg-card): passa
-// fascia di luminosità, croma, daltonismo e contrasto. Le due serie si
+// Coppia validata (dataviz validate_palette, su --bg-card di entrambi i temi):
+// passa fascia di luminosità, croma, daltonismo e contrasto (nel chiaro
+// l'arancio è 2.9:1, compensato dalle etichette). Le due serie si
 // distinguono anche per forma: pieno = giocato, anello = mai giocato.
-const PLAYED = "#5591dc";
-const UNPLAYED = "#e0625a";
+const PLAYED = "var(--chart-1)";
+const UNPLAYED = "var(--chart-2)";
 
 interface Point { id: number; name: string; weight: number; rating: number; played: boolean }
 interface Centre { count: number; weight: number | null; rating: number | null }

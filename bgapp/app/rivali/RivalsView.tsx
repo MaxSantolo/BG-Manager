@@ -79,7 +79,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
       {/* Testa a testa */}
       <div ref={panel} className="card space-y-5 scroll-mt-20">
         <div className="flex items-center gap-2">
-          <Swords size={16} style={{ color: "var(--accent-red-light)" }} />
+          <Swords size={16} style={{ color: "var(--accent-text)" }} />
           <h2 className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>Testa a testa</h2>
         </div>
 
@@ -90,9 +90,9 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
             <div className="justify-self-start"><Avatar name={pair.a} size={48} /></div>
             <div className="flex flex-col items-center gap-1 px-1">
               <p className="text-3xl sm:text-4xl font-bold tabular-nums whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
-                <span style={{ color: h.aWins > h.bWins ? "var(--accent-red-light)" : undefined }}>{h.aWins}</span>
+                <span style={{ color: h.aWins > h.bWins ? "var(--accent-text)" : undefined }}>{h.aWins}</span>
                 <span className="mx-1.5 sm:mx-2" style={{ color: "var(--text-muted)" }}>–</span>
-                <span style={{ color: h.bWins > h.aWins ? "var(--accent-red-light)" : undefined }}>{h.bWins}</span>
+                <span style={{ color: h.bWins > h.aWins ? "var(--accent-text)" : undefined }}>{h.bWins}</span>
               </p>
               <button type="button" onClick={() => setPair((p) => ({ a: p.b, b: p.a }))}
                 className="btn-ghost text-xs inline-flex items-center gap-1">
@@ -130,7 +130,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
                 </span>
               )}
               {h.streak && (
-                <span className="inline-flex items-center gap-1" style={{ color: "var(--accent-red-light)" }}>
+                <span className="inline-flex items-center gap-1" style={{ color: "var(--accent-text)" }}>
                   <Flame size={12} /> {h.streak.name} ne ha vinte {h.streak.count} di fila
                 </span>
               )}
@@ -156,9 +156,9 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
                       </td>
                       <td className="text-right text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>{g.together}</td>
                       <td className="text-right text-sm tabular-nums"
-                        style={{ color: g.aWins > g.bWins ? "var(--accent-red-light)" : "var(--text-primary)", fontWeight: g.aWins > g.bWins ? 600 : 400 }}>{g.aWins}</td>
+                        style={{ color: g.aWins > g.bWins ? "var(--accent-text)" : "var(--text-primary)", fontWeight: g.aWins > g.bWins ? 600 : 400 }}>{g.aWins}</td>
                       <td className="text-right text-sm tabular-nums"
-                        style={{ color: g.bWins > g.aWins ? "var(--accent-red-light)" : "var(--text-primary)", fontWeight: g.bWins > g.aWins ? 600 : 400 }}>{g.bWins}</td>
+                        style={{ color: g.bWins > g.aWins ? "var(--accent-text)" : "var(--text-primary)", fontWeight: g.bWins > g.aWins ? 600 : 400 }}>{g.bWins}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -201,7 +201,7 @@ export default function RivalsView({ plays, stats, initialA, initialB }: {
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "var(--bg-input)" }}>
-                  <div className="h-full rounded-full" style={{ width: `${pct(s.wins, s.contested)}%`, backgroundColor: "var(--accent-red)" }} />
+                  <div className="h-full rounded-full" style={{ width: `${pct(s.wins, s.contested)}%`, backgroundColor: "var(--accent)" }} />
                 </div>
               </div>
             )}

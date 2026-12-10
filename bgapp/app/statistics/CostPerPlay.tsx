@@ -67,10 +67,10 @@ export default function CostPerPlay({ best, worst, unplayed, unplayedCount, unpl
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <List title="Si sono ripagati" note="Il costo a partita più basso." items={best}
-          value={(g) => <span style={{ color: "var(--accent-blue-light)" }}>{eur(g.perPlay!)}</span>}
+          value={(g) => <span style={{ color: "var(--accent-text)" }}>{eur(g.perPlay!)}</span>}
           empty="Nessun gioco con prezzo e partite." />
         <List title="I più cari a partita" note="Giocati, ma poco per quanto sono costati." items={worst}
-          value={(g) => <span style={{ color: "var(--accent-red-light)" }}>{eur(g.perPlay!)}</span>}
+          value={(g) => <span style={{ color: "var(--accent-text)" }}>{eur(g.perPlay!)}</span>}
           empty="Nessun gioco con prezzo e partite." />
         <List title="Pagati e mai giocati"
           note={unplayedCount > 0 ? `${num(unplayedCount)} giochi, ${eur(unplayedSpend)} fermi sullo scaffale.` : "Nessuno: li hai giocati tutti."}

@@ -110,9 +110,9 @@ export default async function WishlistDetailPage({
       </div>
 
       {/* Acquisto rapido */}
-      <div className="card space-y-3" style={{ borderLeft: "3px solid var(--accent-red)" }}>
+      <div className="card space-y-3" style={{ borderLeft: "3px solid var(--accent)" }}>
         <div className="flex items-center gap-2">
-          <ShoppingCart size={15} style={{ color: "var(--accent-red-light)" }} />
+          <ShoppingCart size={15} style={{ color: "var(--accent-text)" }} />
           <h2 className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>
             Segna come acquistato
           </h2>

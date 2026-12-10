@@ -129,7 +129,7 @@ export default function BggSearch({ onSelect, selectedName, onClear, onUseAsName
       </div>
 
       {error && (
-        <div className="flex items-center gap-1.5 mt-1.5 text-xs" style={{ color: "var(--accent-red-light)" }}>
+        <div className="flex items-center gap-1.5 mt-1.5 text-xs" style={{ color: "var(--danger-text)" }}>
           <AlertCircle size={12} /> {error}
         </div>
       )}
@@ -162,7 +162,7 @@ export default function BggSearch({ onSelect, selectedName, onClear, onUseAsName
                 )}
               </span>
               {loadingId === r.id ? (
-                <Loader2 size={13} className="animate-spin" style={{ color: "var(--accent-blue-light)" }} />
+                <Loader2 size={13} className="animate-spin" style={{ color: "var(--accent-text)" }} />
               ) : (
                 <ExternalLink size={12} style={{ color: "var(--text-muted)" }} />
               )}
@@ -173,7 +173,7 @@ export default function BggSearch({ onSelect, selectedName, onClear, onUseAsName
           {onUseAsName && query.trim() && (
             <button type="button" onClick={useTypedName}
               className="w-full text-left px-3 py-2.5 flex items-center gap-2 text-sm transition-colors"
-              style={{ color: "var(--accent-blue-light)" }}>
+              style={{ color: "var(--accent-text)" }}>
               <PenLine size={13} className="flex-shrink-0" />
               Nessuno di questi — usa &laquo;{query.trim()}&raquo; come nome
             </button>

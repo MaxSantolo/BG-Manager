@@ -36,11 +36,11 @@ export default function LoginPage() {
           <div className="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center"
             style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-light)" }}>
             <svg viewBox="0 0 100 100" width="40" height="40" xmlns="http://www.w3.org/2000/svg">
-              <rect x="12" y="12" width="76" height="76" rx="14" fill="var(--bg-elevated)" stroke="var(--accent-red-light)" strokeWidth="4"/>
-              <circle cx="35" cy="35" r="9" fill="var(--accent-red-light)"/>
-              <circle cx="65" cy="35" r="9" fill="var(--accent-red-light)"/>
-              <circle cx="35" cy="65" r="9" fill="var(--accent-red-light)"/>
-              <circle cx="65" cy="65" r="9" fill="var(--accent-red-light)"/>
+              <rect x="12" y="12" width="76" height="76" rx="14" fill="var(--bg-elevated)" stroke="var(--accent-text)" strokeWidth="4"/>
+              <circle cx="35" cy="35" r="9" fill="var(--accent-text)"/>
+              <circle cx="65" cy="35" r="9" fill="var(--accent-text)"/>
+              <circle cx="35" cy="65" r="9" fill="var(--accent-text)"/>
+              <circle cx="65" cy="65" r="9" fill="var(--accent-text)"/>
             </svg>
           </div>
           <div>
@@ -60,7 +60,7 @@ export default function LoginPage() {
             autoComplete="current-password"
           />
           {error && (
-            <p className="text-xs text-center" style={{ color: "var(--accent-red-light)" }}>{error}</p>
+            <p className="text-xs text-center" style={{ color: "var(--danger-text)" }}>{error}</p>
           )}
           <button
             type="submit"

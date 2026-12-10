@@ -1,44 +1,97 @@
 @import "tailwindcss";
 
 /*
- * Palette: same navy + red identity, re-tuned for legibility. Every text/background
- * pair used by the app meets WCAG AA (>= 4.5:1) — the previous muted text and blue
- * links sat at ~2.9:1, hard to read on a phone. Inputs are slightly DARKER than
- * cards (an inset look) instead of lighter.
+ * Temi: un solo insieme di token SEMANTICI (ruolo, non colore), ognuno scritto
+ * come light-dark(chiaro, scuro). Il valore si risolve dove viene USATO, secondo
+ * il color-scheme di quell'elemento: per cambiare tema basta cambiare
+ * color-scheme, e la barra di navigazione (.chrome) resta navy anche nel tema
+ * chiaro forzando il suo. <html data-theme> lo scrive il server dal cookie
+ * (lib/theme.ts): niente script prima del paint, niente lampo.
+ *
+ * Ruoli: accento = azione, selezione, enfasi (azzurro); danger = errore ed
+ * elimina (rosso, solo quello); warning = da guardare (in ritardo, da pagare);
+ * success = riuscito, guadagno. Per ogni ruolo: --x riempimento, --x-text
+ * testo su superficie, --x-soft fondo tenue; il testo sul riempimento è --on-x.
+ * Ogni coppia testo/fondo è controllata da scripts/check-contrast.mjs (in lint):
+ * testo >= 4.5:1, bordi dei campi >= 3:1, in entrambi i temi.
  */
-:root {
-  --bg-base: #0a0f1c;
-  --bg-card: #111a2d;
-  --bg-elevated: #1a2640;
-  --bg-input: #0d1526;
-  --accent-red: #c03434;
-  --accent-red-hover: #a82c2c;
-  --accent-red-light: #f47d74;
-  --accent-blue: #1f3a60;
-  --accent-blue-light: #6fabf4;
-  --text-primary: #f3efe7;
-  --text-secondary: #b3bfcd;
-  --text-muted: #8d9bae;
-  --border: #22314b;
-  --border-light: #334668;
-  --ring: rgba(111, 171, 244, 0.35);
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 28px -18px rgba(0, 0, 0, 0.7);
-  /* The app is dark-only: native controls (checkboxes, scrollbars, select
-     popups, date pickers) must render dark too, or an unchecked checkbox is a
-     white square on navy. */
+/* Il blocco è dichiarato anche su .chrome, non solo ereditato: Lightning CSS
+   (Tailwind v4) riscrive light-dark() con un polyfill a variabili, che si
+   risolve dove il token è DICHIARATO. Ridichiararlo nell'ambito che cambia
+   schema lo fa ricalcolare lì, col polyfill e con light-dark() nativo. */
+:root, .chrome {
+  --bg-base:      light-dark(#f2f5fa, #0a1020);
+  --bg-card:      light-dark(#ffffff, #111a2e);
+  --bg-elevated:  light-dark(#e9eff7, #19253d);
+  --bg-input:     light-dark(#ffffff, #0c1426);
+  --text-primary:   light-dark(#0c1a2e, #eef3fb);
+  --text-secondary: light-dark(#3a4b63, #b4c2d6);
+  --text-muted:     light-dark(#56667d, #8e9db4);
+  --border:       light-dark(#dbe3ee, #22304a);
+  --border-light: light-dark(#c3cfdf, #31446a);
+  /* Bordo dei campi: deve bastare da solo a far vedere il campo (WCAG 1.4.11). */
+  --border-input: light-dark(#7a8aa1, #5b6f93);
+  --border-hover: light-dark(#5d6d85, #7488ad);
+
+  --accent:       light-dark(#0a6fb8, #38b6ff);
+  --accent-hover: light-dark(#085d9b, #6cc6ff);
+  --on-accent:    light-dark(#ffffff, #04121f);
+  --accent-text:  light-dark(#0a66a8, #6cc6ff);
+  --accent-soft:  light-dark(rgba(10, 111, 184, 0.10), rgba(56, 182, 255, 0.14));
+  --accent-ring:  light-dark(rgba(10, 111, 184, 0.35), rgba(108, 198, 255, 0.40));
+
+  --danger:       light-dark(#c62828, #c93a3a);
+  --danger-hover: light-dark(#a51f1f, #ad2f2f);
+  --on-danger:    #ffffff;
+  --danger-text:  light-dark(#b42318, #ff8f85);
+  --warning-text: light-dark(#9a5800, #f2b84b);
+  --success:      #15803d;
+  --on-success:   #ffffff;
+  --success-text: light-dark(#157a3c, #4ade80);
+  --success-soft: light-dark(rgba(21, 122, 60, 0.10), rgba(74, 222, 128, 0.12));
+
+  /* Grafici (validati con lo strumento dataviz sulle superfici di ENTRAMBI i
+     temi): due serie vere = blu e arancio, distinguibili anche per i daltonici.
+     Una serie sola usa --accent. La heatmap è una rampa dell'accento verso il
+     fondo vuoto: monotona per costruzione in tutti e due i temi. */
+  --chart-1: light-dark(#257de0, #338ced);
+  --chart-2: light-dark(#f47230, #e76624);
+  --heat-0: light-dark(#e3eaf3, #0c1426); /* giorno vuoto: visibile sulla card in entrambi */
+  --heat-1: color-mix(in oklab, var(--accent) 30%, var(--heat-0));
+  --heat-2: color-mix(in oklab, var(--accent) 55%, var(--heat-0));
+  --heat-3: color-mix(in oklab, var(--accent) 78%, var(--heat-0));
+  --heat-4: var(--accent);
+
+  /* Velature: hover su liste e righe, fondo dietro le finestre modali. */
+  --hover:   light-dark(rgba(12, 26, 46, 0.05), rgba(255, 255, 255, 0.05));
+  --overlay: light-dark(rgba(12, 20, 36, 0.45), rgba(2, 6, 15, 0.70));
+
+  --shadow-card:
+    0 1px 0 light-dark(transparent, rgba(255, 255, 255, 0.03)) inset,
+    0 1px 2px light-dark(rgba(16, 24, 40, 0.05), transparent),
+    0 12px 28px -18px light-dark(rgba(16, 24, 40, 0.22), rgba(0, 0, 0, 0.70));
+
+  /* Predefinito: Navy scuro. Vale anche senza cookie, e sempre per .chrome.
+     I controlli nativi (checkbox, scrollbar, select, date) seguono lo schema. */
   color-scheme: dark;
 }
+:root[data-theme="light"]  { color-scheme: light; }
+:root[data-theme="system"] { color-scheme: light dark; }
+
+/* .chrome (barra laterale, testata mobile, menu) prende lo schema scuro
+   dal blocco qui sopra in tutti i temi: tiene l'identità navy anche nel chiaro,
+   e sotto la status bar iOS (black-translucent, testo bianco) c'è sempre un
+   fondo scuro. */
 
 @theme inline {
   --color-bg-base: var(--bg-base);
   --color-bg-card: var(--bg-card);
   --color-bg-elevated: var(--bg-elevated);
   --color-bg-input: var(--bg-input);
-  --color-accent-red: var(--accent-red);
-  --color-accent-red-hover: var(--accent-red-hover);
-  --color-accent-red-light: var(--accent-red-light);
-  --color-accent-blue: var(--accent-blue);
-  --color-accent-blue-light: var(--accent-blue-light);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-danger-text: var(--danger-text);
+  --color-hover: var(--hover);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
@@ -54,8 +107,15 @@
 
 body {
   background-color: var(--bg-base);
+  /* Un alone azzurro appena accennato in alto: profondità senza rumore. */
+  background-image: radial-gradient(70rem 32rem at 60% -12rem,
+    color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--text-primary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   min-height: 100vh;
   /* Landscape notch: keep content clear of the rounded corners. */
   padding-left: env(safe-area-inset-left);
@@ -113,8 +173,8 @@ body {
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-base); }
-::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent-blue-light); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
 
 /* Form inputs — kept in @layer base so Tailwind utilities (pl-8 etc.) can override */
 @layer base {
@@ -128,21 +188,21 @@ body {
   input:not([type="checkbox"]):not([type="radio"]), select, textarea {
     background-color: var(--bg-input);
     color: var(--text-primary);
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--border-input);
     border-radius: 10px;
     padding: 0.55rem 0.8rem;
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   input:not([type="checkbox"]):not([type="radio"]):hover, select:hover, textarea:hover {
-    border-color: #40567c;
+    border-color: var(--border-hover);
   }
   input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
-    border-color: var(--accent-blue-light);
-    box-shadow: 0 0 0 3px var(--ring);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
   }
   input[type="checkbox"], input[type="radio"] {
-    accent-color: var(--accent-red);
+    accent-color: var(--accent);
     width: 1rem;
     height: 1rem;
   }
@@ -152,10 +212,11 @@ body {
   select option {
     background-color: var(--bg-elevated);
   }
-  /* Native date pickers (iOS wheel, Chrome calendar) should match the dark UI. */
-  input[type="date"] {
-    color-scheme: dark;
-  }
+
+  /* Titoli: Geist stretto e bilanciato su più righe; il peso lo dà la pagina. */
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.012em; }
+  h1 { letter-spacing: -0.022em; }
+  p { text-wrap: pretty; }
 }
 
 /* iOS Safari only (-webkit-touch-callout is iOS WebKit): its native date input
@@ -191,28 +252,34 @@ body {
 @layer components {
   /* Keyboard focus ring. :focus-visible means mouse and touch taps don't show it. */
   :where(button, a, summary, [role="switch"]):focus-visible {
-    outline: 2px solid var(--accent-blue-light);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
   }
 
-  /* Buttons */
+  /* Buttons. Il testo sul riempimento è sempre --on-*: l'azzurro del tema scuro
+     è chiaro e vuole testo scuro, quello del chiaro il bianco. */
   .btn-primary,
   .btn-danger {
-    background-color: var(--accent-red);
-    color: #fff;
+    background-color: var(--accent);
+    color: var(--on-accent);
     padding: 0.55rem 1.1rem;
     border-radius: 10px;
     font-weight: 600;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 8px 18px -10px rgba(192, 52, 52, 0.6);
+    border: 1px solid transparent;
+    box-shadow: 0 8px 20px -12px color-mix(in oklab, var(--accent) 70%, transparent);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s;
   }
-  .btn-primary:hover,
-  .btn-danger:hover { background-color: var(--accent-red-hover); }
+  .btn-primary:hover { background-color: var(--accent-hover); }
+  .btn-danger {
+    background-color: var(--danger);
+    color: var(--on-danger);
+    box-shadow: 0 8px 20px -12px color-mix(in oklab, var(--danger) 70%, transparent);
+  }
+  .btn-danger:hover { background-color: var(--danger-hover); }
 
   .btn-secondary {
     background-color: var(--bg-elevated);
@@ -227,7 +294,10 @@ body {
     gap: 0.45rem;
     transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
   }
-  .btn-secondary:hover { background-color: #22304d; border-color: #40567c; }
+  .btn-secondary:hover {
+    background-color: color-mix(in oklab, var(--bg-elevated) 82%, var(--text-primary));
+    border-color: var(--border-hover);
+  }
 
   .btn-primary:active,
   .btn-danger:active,
@@ -235,6 +305,44 @@ body {
   .btn-primary:disabled,
   .btn-danger:disabled,
   .btn-secondary:disabled { cursor: not-allowed; box-shadow: none; transform: none; }
+
+  /* Voce selezionabile tenue (menu, interruttori a segmenti, anni): lo stato è
+     aria-current o aria-pressed, l'icona selezionata prende l'azzurro. */
+  .tab {
+    color: var(--text-secondary);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .tab svg { color: var(--text-muted); }
+  .tab:hover { color: var(--text-primary); background-color: var(--hover); }
+  .tab[aria-pressed="true"],
+  .tab[aria-current="page"] {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--accent-ring);
+  }
+  .tab[aria-pressed="true"] svg,
+  .tab[aria-current="page"] svg { color: var(--accent-text); }
+
+  /* Pillola di scelta (filtri, preset, opzioni): lo stato è aria-pressed, così
+     l'aspetto non può divergere da quello che legge uno screen reader. */
+  .chip {
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    background-color: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip:hover { color: var(--text-primary); border-color: var(--border-light); }
+  .chip[aria-pressed="true"] {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
 
   /* inline-flex matters: as a plain inline <a>, the block-level svg Tailwind's
      preflight gives icons split it into empty line boxes — an icon link in a
@@ -252,14 +360,14 @@ body {
     cursor: pointer;
     transition: color 0.15s, background-color 0.15s;
   }
-  .btn-ghost:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+  .btn-ghost:hover { background-color: var(--hover); color: var(--text-primary); }
 
 
   /* Card: softer edge + a faint lift instead of a hard outline doing all the work. */
   .card {
     background-color: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 1.25rem;
     box-shadow: var(--shadow-card);
   }
@@ -299,6 +407,7 @@ body {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
   }
   .data-table th {
     color: var(--text-muted);
@@ -315,7 +424,7 @@ body {
     color: var(--text-primary);
   }
   .data-table tr:hover td {
-    background-color: rgba(255, 255, 255, 0.025);
+    background-color: var(--hover);
   }
   .data-table tr:last-child td { border-bottom: none; }
 }

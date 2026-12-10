@@ -91,7 +91,7 @@ export default function SleeveEditor({ value, onChange }: Props) {
                 className="w-20 text-sm"
                 placeholder="Qtà"
               />
-              <span className="text-xs" style={{ color: negative ? "var(--accent-red-light)" : "var(--text-muted)" }}>
+              <span className="text-xs" style={{ color: negative ? "var(--warning-text)" : "var(--text-muted)" }}>
                 {negative ? `magazzino: ${remaining}` : `rimasti: ${remaining}`}
               </span>
               <button
@@ -99,11 +99,11 @@ export default function SleeveEditor({ value, onChange }: Props) {
                 onClick={() => remove(i)}
                 className="btn-ghost p-1.5 rounded ml-auto"
               >
-                <Trash2 size={14} style={{ color: "var(--accent-red-light)" }} />
+                <Trash2 size={14} style={{ color: "var(--danger-text)" }} />
               </button>
             </div>
             {negative && (
-              <div className="flex items-center gap-1.5 text-xs pl-1" style={{ color: "var(--accent-red-light)" }}>
+              <div className="flex items-center gap-1.5 text-xs pl-1" style={{ color: "var(--warning-text)" }}>
                 <AlertTriangle size={11} />
                 Stai assegnando più bustine di quelle a magazzino — aggiorna la scorta quando le compri.
               </div>
@@ -116,7 +116,7 @@ export default function SleeveEditor({ value, onChange }: Props) {
           type="button"
           onClick={addRow}
           className="btn-ghost text-xs flex items-center gap-1 px-2 py-1"
-          style={{ color: "var(--accent-blue-light)" }}
+          style={{ color: "var(--accent-text)" }}
         >
           <Plus size={13} /> Aggiungi formato
         </button>

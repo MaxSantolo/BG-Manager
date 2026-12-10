@@ -8,7 +8,7 @@ export default function DecidePage() {
     <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2">
-          <Dice5 size={20} style={{ color: "var(--accent-red-light)" }} />
+          <Dice5 size={20} style={{ color: "var(--accent-text)" }} />
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>
             Cosa giochiamo?
           </h1>

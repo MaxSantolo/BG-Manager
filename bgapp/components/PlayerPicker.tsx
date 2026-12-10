@@ -51,7 +51,7 @@ export function IncompleteToggle({ checked, onChange }: { checked: boolean; onCh
 
 /** Deterministic tint per name, so anonymous players still read as distinct. */
 function initialsColor(name: string): string {
-  const palette = ["#2563a8", "#8b1a1a", "#1e3a5f", "#b8860b", "#4a5d3a", "#5c3a5d"];
+  const palette = ["#2563a8", "#8b1a1a", "#1e3a5f", "#8a6406", "#4a5d3a", "#5c3a5d"];
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997;
   return palette[h % palette.length];
@@ -74,7 +74,9 @@ export function Avatar({ name, url, size = 26 }: { name: string; url?: string | 
       style={{
         width: size, height: size,
         backgroundColor: initialsColor(name || "?"),
-        color: "var(--text-primary)",
+        // Tinte fisse, uguali in ogni tema: il testo sopra è fisso anche lui
+        // (bianco >= 4.5:1 su tutte e sei).
+        color: "#fff",
         fontSize: size * 0.4,
       }}>
       {initials(name) || "?"}
@@ -208,7 +210,7 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
           style={{ color: "var(--text-secondary)" }}>Giocatori</label>
         <button type="button" onClick={() => { setPicking(v => !v); setCreating(false); setErr(null); }}
           className="btn-ghost text-xs flex items-center gap-1"
-          style={{ color: "var(--accent-blue-light)" }}>
+          style={{ color: "var(--accent-text)" }}>
           <Plus size={11} /> Aggiungi
         </button>
       </div>
@@ -233,8 +235,9 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
           <button type="button" onClick={() => setAllWins(true)}
             className="px-2 py-1 rounded transition-colors"
             style={{
-              backgroundColor: players.every(p => p.win) ? "var(--accent-red)" : "transparent",
-              border: "1px solid var(--border)", color: "var(--text-primary)",
+              backgroundColor: players.every(p => p.win) ? "var(--accent)" : "transparent",
+              border: "1px solid var(--border)",
+              color: players.every(p => p.win) ? "var(--on-accent)" : "var(--text-primary)",
             }}>
             🏆 Vittoria
           </button>
@@ -275,7 +278,7 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
                 title={auto ? "Vincitore (calcolato dai punti, clic per forzare)" : "Vincitore"}
                 className="flex-shrink-0 p-1.5 rounded transition-colors"
                 style={{
-                  backgroundColor: p.win ? "var(--accent-red)" : "transparent",
+                  backgroundColor: p.win ? "var(--accent)" : "transparent",
                   border: "1px solid var(--border)",
                   opacity: p.win ? 1 : 0.5,
                 }}>
@@ -304,7 +307,7 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
                 </span>
                 <button type="button" onClick={() => { setCreating(true); setErr(null); }}
                   className="btn-ghost text-xs flex items-center gap-1"
-                  style={{ color: "var(--accent-blue-light)" }}>
+                  style={{ color: "var(--accent-text)" }}>
                   <UserPlus size={11} /> Nuovo
                 </button>
               </div>
@@ -316,11 +319,11 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
                 )}
                 {available.map(r => (
                   <button key={r.id} type="button" onClick={() => addFromRegistry(r)}
-                    className="w-full flex items-center gap-2 px-1.5 py-1.5 rounded text-left transition-colors hover:bg-black/20">
+                    className="w-full flex items-center gap-2 px-1.5 py-1.5 rounded text-left transition-colors hover:bg-hover">
                     <Avatar name={r.name} url={r.avatarUrl} size={22} />
                     <span className="text-sm flex-1 truncate" style={{ color: "var(--text-primary)" }}>{r.name}</span>
                     {r.bggUsername && (
-                      <span className="text-xs truncate" style={{ color: "var(--accent-blue-light)" }}>
+                      <span className="text-xs truncate" style={{ color: "var(--accent-text)" }}>
                         @{r.bggUsername}
                       </span>
                     )}
@@ -348,7 +351,7 @@ export default function PlayerPicker({ players, onChange, winMode = "manual", no
                 Con username viene collegato all&apos;account BGG e ne prende l&apos;immagine.
               </p>
               {err && (
-                <p className="text-xs flex items-center gap-1" style={{ color: "var(--accent-red-light)" }}>
+                <p className="text-xs flex items-center gap-1" style={{ color: "var(--danger-text)" }}>
                   <AlertCircle size={12} /> {err}
                 </p>
               )}

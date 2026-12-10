@@ -11,7 +11,7 @@ export default async function NeverPlayedPage() {
     <div className="space-y-4">
       <div>
         <div className="flex items-center gap-2">
-          <Sparkles size={20} style={{ color: "var(--accent-red-light)" }} />
+          <Sparkles size={20} style={{ color: "var(--accent-text)" }} />
           <h1 className="text-2xl font-bold" style={{ color: "var(--text-primary)" }}>Mai giocati</h1>
         </div>
         <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>

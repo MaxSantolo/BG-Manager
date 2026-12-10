@@ -40,13 +40,7 @@ function Choice<T extends string | number>({ value, options, onChange }: {
     <div className="flex flex-wrap gap-2">
       {options.map(o => (
         <button key={String(o.value)} type="button" onClick={() => onChange(o.value)}
-          aria-pressed={value === o.value}
-          className="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-          style={{
-            backgroundColor: value === o.value ? "var(--accent-red)" : "var(--bg-elevated)",
-            color: value === o.value ? "var(--text-primary)" : "var(--text-secondary)",
-            border: `1px solid ${value === o.value ? "var(--accent-red)" : "var(--border)"}`,
-          }}>
+          aria-pressed={value === o.value} className="chip">
           {o.label}
         </button>
       ))}
@@ -119,12 +113,7 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
           {presets.map(p => (
             <button key={p.label} type="button"
               onClick={() => { setFrom(p.from); setTo(p.to); }}
-              className="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-              style={{
-                backgroundColor: activePreset === p.label ? "var(--accent-red)" : "var(--bg-elevated)",
-                color: activePreset === p.label ? "var(--text-primary)" : "var(--text-secondary)",
-                border: `1px solid ${activePreset === p.label ? "var(--accent-red)" : "var(--border)"}`,
-              }}>
+              aria-pressed={activePreset === p.label} className="chip">
               {p.label}
             </button>
           ))}
@@ -198,7 +187,7 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
 
         <div className="flex items-center gap-2 flex-wrap">
           {download === "error" && (
-            <span className="flex items-center gap-1.5 text-sm" style={{ color: "var(--accent-red-light)" }}>
+            <span className="flex items-center gap-1.5 text-sm" style={{ color: "var(--danger-text)" }}>
               <AlertCircle size={14} /> Scaricamento non riuscito
             </span>
           )}
@@ -247,7 +236,7 @@ export default function ReportTool({ presets }: { presets: Preset[] }) {
             )}
             {preview === "error" && (
               <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm"
-                style={{ color: "var(--accent-red-light)" }}>
+                style={{ color: "var(--danger-text)" }}>
                 <AlertCircle size={16} /> Anteprima non riuscita: riprova o cambia impostazioni.
               </div>
             )}

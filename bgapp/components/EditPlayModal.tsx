@@ -118,7 +118,7 @@ export default function EditPlayModal({ play, winMode }: Props) {
 
       {open && (
         <div className="modal-shell fixed inset-0 z-50 flex items-center justify-center overflow-y-auto"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "var(--overlay)" }}
           onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="w-full max-w-lg rounded-xl shadow-2xl my-4"
             style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border)" }}>
@@ -142,7 +142,7 @@ export default function EditPlayModal({ play, winMode }: Props) {
 
                 {error && (
                   <div className="flex items-start gap-2 text-sm p-3 rounded-lg"
-                    style={{ backgroundColor: "var(--bg-elevated)", color: "var(--accent-red-light)" }}>
+                    style={{ backgroundColor: "var(--bg-elevated)", color: "var(--danger-text)" }}>
                     <AlertCircle size={15} className="flex-shrink-0 mt-0.5" /> {error}
                   </div>
                 )}
@@ -154,7 +154,7 @@ export default function EditPlayModal({ play, winMode }: Props) {
                 </button>
                 <button type="button" onClick={handleDelete} disabled={deleting}
                   className="btn-ghost flex items-center gap-1.5 text-sm px-3"
-                  style={{ color: "var(--accent-red-light)" }}>
+                  style={{ color: "var(--danger-text)" }}>
                   {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                   Elimina
                 </button>
